@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Multi-targeted across AutoCAD's .NET binary-compatibility eras. One DLL
+    per era, selected at load time by PackageContents.xml SeriesMin/SeriesMax:
+      net48            -> AutoCAD 2021-2024 (R24.0-R24.3), API refs 24.0.0
+      net8.0-windows   -> AutoCAD 2025-2026 (R25.0-R25.1), API refs 25.0.1
+      net10.0-windows  -> AutoCAD 2027     (R26.0),        API refs 26.0.0
+    Reference assemblies come from Autodesk's official AutoCAD.NET NuGet
+    packages (ExcludeAssets=runtime: reference-only, never shipped).
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0-windows;net10.0-windows</TargetFrameworks>
+    <!-- WPF is needed for the ribbon (Controls/Media.Imaging), EntryPoint.cs (DispatcherTimer) and the ribbon's ICommand -->
+    <UseWPF>true</UseWPF>
+    <!-- Pin to C# 12 so net48 gets modern syntax and all eras compile the same source -->
+    <LangVersion>12</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>HatchManager</AssemblyName>
+    <RootNamespace>HatchManager</RootNamespace>
+    <NoWarn>MSB3277</NoWarn>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <!-- A test build for another computer: dotnet build -p:TestPack=true. See Core\TestPlace.cs -->
+  <PropertyGroup Condition="'$(TestPack)' == 'true'">
+    <DefineConstants>$(DefineConstants);TEST_PACK</DefineConstants>
+    <VersionSuffix>testpack</VersionSuffix>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- net48's implicit-usings set includes System.Net.Http, which .NET
+         Framework only has via an extra assembly reference we don't need -->
+    <Using Remove="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="AutoCAD.NET" Version="24.0.0" ExcludeAssets="runtime" />
+    <!-- Runtime deps that are built into net8/net10 but not .NET Framework -->
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <!-- Compile-time polyfills (init/required/nullable attributes) for C# 12 on net48 -->
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+    <!-- dynamic (COM late binding in MenuSetup) needs the runtime binder on .NET Framework -->
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <PackageReference Include="AutoCAD.NET" Version="25.0.1" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <PackageReference Include="AutoCAD.NET" Version="26.0.0" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\ribbon32.png" />
+    <EmbeddedResource Include="Resources\ribbon16.png" />
+  </ItemGroup>
+
+  <!-- AcadBridgeKit: shared plumbing compiled into this assembly as internal source.
+       Uses the sibling checkout (../../../AcadBridgeKit) when the SpatialStudio umbrella
+       layout is present; otherwise the clone made by scripts\fetch-acadbridgekit.ps1. -->
+  <PropertyGroup>
+    <AcadBridgeKitDir Condition="Exists('..\..\..\AcadBridgeKit\csharp\AcadBridgeKit.projitems')">..\..\..\AcadBridgeKit</AcadBridgeKitDir>
+    <AcadBridgeKitDir Condition="'$(AcadBridgeKitDir)' == ''">..\..\external\AcadBridgeKit</AcadBridgeKitDir>
+  </PropertyGroup>
+  <Import Project="$(AcadBridgeKitDir)\csharp\AcadBridgeKit.projitems" Label="Shared" Condition="Exists('$(AcadBridgeKitDir)\csharp\AcadBridgeKit.projitems')" />
+  <Target Name="CheckAcadBridgeKit" BeforeTargets="BeforeBuild" Condition="!Exists('$(AcadBridgeKitDir)\csharp\AcadBridgeKit.projitems')">
+    <Error Text="AcadBridgeKit not found. Run scripts\fetch-acadbridgekit.ps1" />
+  </Target>
+
+</Project>

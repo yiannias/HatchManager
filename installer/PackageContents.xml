@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0"
+    Name="HatchManager"
+    Description="Edits hatch patterns, and changes the hatches that use them."
+    Author="Chris Yiannias"
+    AppVersion="0.5.5"
+    ProductCode="{EA51E9BF-548C-4910-881B-E479FAE624AC}"
+    UpgradeCode="{3E5C45F1-99B8-4A2C-811E-AA68017BE28F}">
+  <CompanyDetails Name="CGY" />
+  <Components Description="AutoCAD 2021-2024">
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD" SupportPath="./Contents/Library" SeriesMin="R24.0" SeriesMax="R24.3" />
+    <ComponentEntry AppName="HatchManager" AppType=".Net" LoadOnAutoCADStartup="True" ModuleName="./Contents/R24/HatchManager.dll" />
+  </Components>
+  <Components Description="AutoCAD 2025-2026">
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD" SupportPath="./Contents/Library" SeriesMin="R25.0" SeriesMax="R25.1" />
+    <ComponentEntry AppName="HatchManager" AppType=".Net" LoadOnAutoCADStartup="True" ModuleName="./Contents/R25/HatchManager.dll" />
+  </Components>
+  <Components Description="AutoCAD 2027">
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD" SupportPath="./Contents/Library" SeriesMin="R26.0" SeriesMax="R26.0" />
+    <ComponentEntry AppName="HatchManager" AppType=".Net" LoadOnAutoCADStartup="True" ModuleName="./Contents/R26/HatchManager.dll" />
+  </Components>
+</ApplicationPackage>

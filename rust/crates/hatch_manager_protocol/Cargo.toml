@@ -1,0 +1,12 @@
+[package]
+name = "hatch_manager_protocol"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Named-pipe protocol between HatchManager's Rust window and its AutoCAD plug-in."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+spatial-hatch-kit = { git = "https://github.com/yiannias/SpatialHatchKit", rev = "a2d1a94885012b346464448f6bc124474b59aa2d" }

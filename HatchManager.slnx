@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HatchManager/HatchManager.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HatchManager.Tests/HatchManager.Tests.csproj" />
+  </Folder>
+</Solution>

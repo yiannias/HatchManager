@@ -1,0 +1,27 @@
+[package]
+name = "hatch_manager_ui"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "HatchManager's window: the shared hatch editor, driven by AutoCAD over a named pipe."
+
+[[bin]]
+name = "hatch_manager_ui"
+path = "src/main.rs"
+
+[dependencies]
+acad_bridge = { git = "https://github.com/yiannias/AcadBridgeKit", rev = "5cbef4dfc5d48e0778238e3172729b7d1ac193d2" }
+hatch_manager_protocol = { path = "../hatch_manager_protocol" }
+spatial-hatch-kit = { git = "https://github.com/yiannias/SpatialHatchKit", rev = "a2d1a94885012b346464448f6bc124474b59aa2d", features = ["ui"] }
+spatial-ui-kit = { git = "https://github.com/yiannias/SpatialUiKit", rev = "c211daf9e19ff93927476b3dd6c8148ee3f29c6c" }
+egui = "0.37"
+eframe = { version = "0.37", default-features = false, features = ["wgpu", "default_fonts", "persistence", "clipboard"] }
+raw-window-handle = "0.6.2"
+# For the message hook in paste.rs. The version is eframe's.
+winit = { version = "0.30.13", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+winresource = "=0.1.31"

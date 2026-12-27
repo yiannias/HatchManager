@@ -1,0 +1,2240 @@
+HATCH LIBRARY NOTES
+
+272 patterns, drawn fresh from sizes. No outside pattern was copied.
+Where a size has a source, the note names it, or says it was not checked.
+
+HOW TO USE ONE IN AUTOCAD
+
+1. Start HATCH.
+2. Set the pattern type to Custom, and choose or type the name, such as BRICK-MOD-RUN.
+3. Set the scale:
+   - True size patterns: 1 in an inch drawing, 25.4 in a millimeter drawing.
+   - Paper size patterns (materials in section): the drawing scale factor,
+     such as 48 for 1/4" = 1'-0", or 96 for 1/8" = 1'-0". 25.4 times that in millimeters.
+4. Set the hatch origin at a corner, so that the courses start there.
+
+Names that end in -MORTAR draw the brick or block and its mortar.
+The same name without it draws one line, centered on each joint.
+
+Names that start with INTL are masonry sizes from outside North America. They are
+the last group here, and they stay together in any sorted list.
+
+LARGE AREAS
+
+If a hatch comes out blank, the area is too large for a dense pattern. AutoCAD draws
+nothing in a hatch that needs more lines than its HPMAXLINES setting allows. Either
+split the area into smaller hatches, or type HPMAXLINES and enter a larger number, up
+to 10000000, and then REGEN. The sizes given below are for 100000. Paper sizes are
+measured on the printed sheet.
+
+
+BRICK
+=====
+
+BRICK-MOD-RUN
+   Modular Brick, Running
+   7 5/8" x 2 1/4" brick, 8" x 2 2/3" with mortar
+   3 courses in 8". Each course shifts by half a brick. One line, centered
+   on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-MOD-RUN-MORTAR
+   Modular Brick, Running, With Mortar
+   7 5/8" x 2 1/4" brick, 8" x 2 2/3" with mortar
+   3 courses in 8". Each course shifts by half a brick. The unit and its
+   mortar are drawn. Level joints 5/12", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-MOD-STACK
+   Modular Brick, Stacked
+   7 5/8" x 2 1/4" brick, 8" x 2 2/3" with mortar
+   3 courses in 8". Every upright joint lines up. One line, centered on
+   each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-STACK-MORTAR
+   Modular Brick, Stacked, With Mortar
+   7 5/8" x 2 1/4" brick, 8" x 2 2/3" with mortar
+   3 courses in 8". Every upright joint lines up. The unit and its mortar
+   are drawn. Level joints 5/12", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-COMMON
+   Common (American) Bond
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". Running bond, with a course of headers every 6th
+   course. One line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-COMMON-MORTAR
+   Common (American) Bond, With Mortar
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". Running bond, with a course of headers every 6th
+   course. The unit and its mortar are drawn. Level joints 5/12", upright
+   joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-FLEMISH
+   Flemish Bond
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". Stretcher, then header, in every course. Each header
+   is centered over the stretcher below. One line, centered on each mortar
+   joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-FLEMISH-MORTAR
+   Flemish Bond, With Mortar
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". Stretcher, then header, in every course. Each header
+   is centered over the stretcher below. The unit and its mortar are
+   drawn. Level joints 5/12", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-ENGLISH
+   English Bond
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". A course of stretchers, then a course of headers. One
+   line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-ENGLISH-MORTAR
+   English Bond, With Mortar
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". A course of stretchers, then a course of headers. The
+   unit and its mortar are drawn. Level joints 5/12", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-CROSS
+   English Cross (Dutch) Bond
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". English bond, with every other stretcher course
+   shifted by half a brick. One line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-CROSS-MORTAR
+   English Cross (Dutch) Bond, With Mortar
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". English bond, with every other stretcher course
+   shifted by half a brick. The unit and its mortar are drawn. Level
+   joints 5/12", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-GARDEN
+   Garden Wall Bond
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". Three stretchers, then a header, in every course. One
+   line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-GARDEN-MORTAR
+   Garden Wall Bond, With Mortar
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". Three stretchers, then a header, in every course. The
+   unit and its mortar are drawn. Level joints 5/12", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-GARDEN2
+   Double Stretcher Garden Wall Bond
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". Two stretchers, then a header, in every course. One
+   line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-GARDEN2-MORTAR
+   Double Stretcher Garden Wall Bond, With Mortar
+   7 5/8" and 3 5/8" x 2 1/4" brick, 8" and 4" x 2 2/3" with mortar
+   3 courses in 8". Two stretchers, then a header, in every course. The
+   unit and its mortar are drawn. Level joints 5/12", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009) and
+   Technical Note 30 (1999)
+
+BRICK-MOD-SOLDIER
+   Modular Brick, Soldier
+   2 1/4" x 7 5/8" brick, 2 2/3" x 8" with mortar
+   Brick standing on end. For one band, hatch an 8" tall area and set the
+   hatch origin at its corner. One line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-MOD-SOLDIER-MORTAR
+   Modular Brick, Soldier, With Mortar
+   2 1/4" x 7 5/8" brick, 2 2/3" x 8" with mortar
+   Brick standing on end. For one band, hatch an 8" tall area and set the
+   hatch origin at its corner. The unit and its mortar are drawn. Level
+   joints 3/8", upright joints 5/12".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-UTIL-RUN
+   Utility Brick, Running
+   11 5/8" x 3 5/8" brick, 12" x 4" with mortar
+   2 courses in 8". Each course shifts by half a brick. One line, centered
+   on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-UTIL-RUN-MORTAR
+   Utility Brick, Running, With Mortar
+   11 5/8" x 3 5/8" brick, 12" x 4" with mortar
+   2 courses in 8". Each course shifts by half a brick. The unit and its
+   mortar are drawn. Level joints 3/8", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-UTIL-THIRD
+   Utility Brick, One-Third Running
+   11 5/8" x 3 5/8" brick, 12" x 4" with mortar
+   2 courses in 8". Each course shifts by a third of a brick, always the
+   same way. One line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-UTIL-THIRD-MORTAR
+   Utility Brick, One-Third Running, With Mortar
+   11 5/8" x 3 5/8" brick, 12" x 4" with mortar
+   2 courses in 8". Each course shifts by a third of a brick, always the
+   same way. The unit and its mortar are drawn. Level joints 3/8", upright
+   joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-STD-RUN
+   Standard Brick, Running
+   8" x 2 1/4" brick, 8 3/8" x 2 2/3" with mortar
+   3 courses in 8". Common on older work, and for matching. Each course
+   shifts by half a brick. One line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-STD-RUN-MORTAR
+   Standard Brick, Running, With Mortar
+   8" x 2 1/4" brick, 8 3/8" x 2 2/3" with mortar
+   3 courses in 8". Common on older work, and for matching. Each course
+   shifts by half a brick. The unit and its mortar are drawn. Level joints
+   5/12", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ENG-RUN
+   Engineer Modular Brick, Running
+   7 5/8" x 2 3/4" brick, 8" x 3 1/5" with mortar
+   5 courses in 16". Queen brick has the same face in many lines, but the
+   size varies by maker. Each course shifts by half a brick. One line,
+   centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ENG-RUN-MORTAR
+   Engineer Modular Brick, Running, With Mortar
+   7 5/8" x 2 3/4" brick, 8" x 3 1/5" with mortar
+   5 courses in 16". Queen brick has the same face in many lines, but the
+   size varies by maker. Each course shifts by half a brick. The unit and
+   its mortar are drawn. Level joints 9/20", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ENG-THIRD
+   Engineer Modular Brick, One-Third Running
+   7 5/8" x 2 3/4" brick, 8" x 3 1/5" with mortar
+   5 courses in 16". Queen brick has the same face in many lines, but the
+   size varies by maker. Each course shifts by a third of a brick, always
+   the same way. One line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ENG-THIRD-MORTAR
+   Engineer Modular Brick, One-Third Running, With Mortar
+   7 5/8" x 2 3/4" brick, 8" x 3 1/5" with mortar
+   5 courses in 16". Queen brick has the same face in many lines, but the
+   size varies by maker. Each course shifts by a third of a brick, always
+   the same way. The unit and its mortar are drawn. Level joints 9/20",
+   upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-KING-RUN
+   King Brick, Running
+   9 5/8" x 2 3/4" brick, 10" x 3 1/5" with mortar
+   5 courses in 16". The exact size varies by maker. Each course shifts by
+   half a brick. One line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-KING-RUN-MORTAR
+   King Brick, Running, With Mortar
+   9 5/8" x 2 3/4" brick, 10" x 3 1/5" with mortar
+   5 courses in 16". The exact size varies by maker. Each course shifts by
+   half a brick. The unit and its mortar are drawn. Level joints 9/20",
+   upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-KING-THIRD
+   King Brick, One-Third Running
+   9 5/8" x 2 3/4" brick, 10" x 3 1/5" with mortar
+   5 courses in 16". The exact size varies by maker. Each course shifts by
+   a third of a brick, always the same way. One line, centered on each
+   mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-KING-THIRD-MORTAR
+   King Brick, One-Third Running, With Mortar
+   9 5/8" x 2 3/4" brick, 10" x 3 1/5" with mortar
+   5 courses in 16". The exact size varies by maker. Each course shifts by
+   a third of a brick, always the same way. The unit and its mortar are
+   drawn. Level joints 9/20", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-NORMAN-RUN
+   Norman Brick, Running
+   11 5/8" x 2 1/4" brick, 12" x 2 2/3" with mortar
+   3 courses in 8". Each course shifts by half a brick. One line, centered
+   on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-NORMAN-RUN-MORTAR
+   Norman Brick, Running, With Mortar
+   11 5/8" x 2 1/4" brick, 12" x 2 2/3" with mortar
+   3 courses in 8". Each course shifts by half a brick. The unit and its
+   mortar are drawn. Level joints 5/12", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ROMAN-RUN
+   Roman Brick, Running
+   11 5/8" x 1 5/8" brick, 12" x 2" with mortar
+   2 courses in 4". Each course shifts by half a brick. One line, centered
+   on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ROMAN-RUN-MORTAR
+   Roman Brick, Running, With Mortar
+   11 5/8" x 1 5/8" brick, 12" x 2" with mortar
+   2 courses in 4". Each course shifts by half a brick. The unit and its
+   mortar are drawn. Level joints 3/8", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ROMAN-THIRD
+   Roman Brick, One-Third Running
+   11 5/8" x 1 5/8" brick, 12" x 2" with mortar
+   2 courses in 4". Each course shifts by a third of a brick, always the
+   same way. One line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ROMAN-THIRD-MORTAR
+   Roman Brick, One-Third Running, With Mortar
+   11 5/8" x 1 5/8" brick, 12" x 2" with mortar
+   2 courses in 4". Each course shifts by a third of a brick, always the
+   same way. The unit and its mortar are drawn. Level joints 3/8", upright
+   joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ENGNOR-RUN
+   Engineer Norman Brick, Running
+   11 5/8" x 2 3/4" brick, 12" x 3 1/5" with mortar
+   5 courses in 16". Each course shifts by half a brick. One line,
+   centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ENGNOR-RUN-MORTAR
+   Engineer Norman Brick, Running, With Mortar
+   11 5/8" x 2 3/4" brick, 12" x 3 1/5" with mortar
+   5 courses in 16". Each course shifts by half a brick. The unit and its
+   mortar are drawn. Level joints 9/20", upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ENGNOR-THIRD
+   Engineer Norman Brick, One-Third Running
+   11 5/8" x 2 3/4" brick, 12" x 3 1/5" with mortar
+   5 courses in 16". Each course shifts by a third of a brick, always the
+   same way. One line, centered on each mortar joint.
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+BRICK-ENGNOR-THIRD-MORTAR
+   Engineer Norman Brick, One-Third Running, With Mortar
+   11 5/8" x 2 3/4" brick, 12" x 3 1/5" with mortar
+   5 courses in 16". Each course shifts by a third of a brick, always the
+   same way. The unit and its mortar are drawn. Level joints 9/20",
+   upright joints 3/8".
+   True size.
+   Source: Brick Industry Association, Technical Note 10 (2009)
+
+
+CONCRETE BLOCK
+==============
+
+CMU-8X16-RUN
+   Block, 8 x 16, Running
+   15 5/8" x 7 5/8" block, 16" x 8" with mortar
+   1 course in 8". Each course shifts by half a block. One line, centered
+   on each mortar joint.
+   True size.
+   Source: Concrete Masonry and Hardscapes Association, TEK 05-12
+
+CMU-8X16-RUN-MORTAR
+   Block, 8 x 16, Running, With Mortar
+   15 5/8" x 7 5/8" block, 16" x 8" with mortar
+   1 course in 8". Each course shifts by half a block. The unit and its
+   mortar are drawn. Level joints 3/8", upright joints 3/8".
+   True size.
+   Source: Concrete Masonry and Hardscapes Association, TEK 05-12
+
+CMU-8X16-STACK
+   Block, 8 x 16, Stacked
+   15 5/8" x 7 5/8" block, 16" x 8" with mortar
+   1 course in 8". Every upright joint lines up. One line, centered on
+   each mortar joint.
+   True size.
+   Source: Concrete Masonry and Hardscapes Association, TEK 05-12
+
+CMU-8X16-STACK-MORTAR
+   Block, 8 x 16, Stacked, With Mortar
+   15 5/8" x 7 5/8" block, 16" x 8" with mortar
+   1 course in 8". Every upright joint lines up. The unit and its mortar
+   are drawn. Level joints 3/8", upright joints 3/8".
+   True size.
+   Source: Concrete Masonry and Hardscapes Association, TEK 05-12
+
+CMU-4X16-RUN
+   Block, 4 x 16, Running
+   15 5/8" x 3 5/8" block, 16" x 4" with mortar
+   2 courses in 8". Each course shifts by half a block. One line, centered
+   on each mortar joint.
+   True size.
+   Source: Concrete Masonry and Hardscapes Association, TEK 05-12
+
+CMU-4X16-RUN-MORTAR
+   Block, 4 x 16, Running, With Mortar
+   15 5/8" x 3 5/8" block, 16" x 4" with mortar
+   2 courses in 8". Each course shifts by half a block. The unit and its
+   mortar are drawn. Level joints 3/8", upright joints 3/8".
+   True size.
+   Source: Concrete Masonry and Hardscapes Association, TEK 05-12
+
+CMU-8X8-STACK
+   Block, 8 x 8 Scored
+   7 5/8" squares, 8" x 8" with mortar
+   An 8 x 16 block with a groove down its middle, laid stacked. One line,
+   centered on each mortar joint.
+   True size.
+   Source: Concrete Masonry and Hardscapes Association, TEK 05-12
+
+CMU-8X8-STACK-MORTAR
+   Block, 8 x 8 Scored, With Mortar
+   7 5/8" squares, 8" x 8" with mortar
+   An 8 x 16 block with a groove down its middle, laid stacked. The unit
+   and its mortar are drawn. Level joints 3/8", upright joints 3/8".
+   True size.
+   Source: Concrete Masonry and Hardscapes Association, TEK 05-12
+
+CMU-MIX-4-8
+   Block, 8 and 4 Inch Courses
+   15 5/8" long, 7 5/8" and 3 5/8" tall
+   One tall course, then one half-height course. One line, centered on
+   each mortar joint.
+   True size.
+   Source: Concrete Masonry and Hardscapes Association, TEK 05-12
+
+CMU-MIX-4-8-MORTAR
+   Block, 8 and 4 Inch Courses, With Mortar
+   15 5/8" long, 7 5/8" and 3 5/8" tall
+   One tall course, then one half-height course. The unit and its mortar
+   are drawn. Level joints 3/8", upright joints 3/8".
+   True size.
+   Source: Concrete Masonry and Hardscapes Association, TEK 05-12
+
+
+PAVERS
+======
+
+PAVER-4X8-HERR90
+   4 x 8 Herringbone
+   4" x 8"
+   True size.
+
+PAVER-4X8-HERR45
+   4 x 8 Herringbone, 45 Degrees
+   4" x 8"
+   True size.
+
+PAVER-4X8-BASKET
+   4 x 8 Basketweave
+   4" x 8"
+   True size.
+
+PAVER-4X8-RUN
+   4 x 8 Running
+   4" x 8"
+   True size.
+
+PAVER-24X24-GRID
+   24 x 24 Grid
+   24" x 24"
+   True size.
+
+PAVER-12X24-RUN
+   12 x 24 Running
+   12" x 24"
+   True size.
+
+COBBLE-4X4-RUN
+   Cobble, 4 x 4 Running
+   4" x 4"
+   True size.
+
+
+STONE
+=====
+
+STONE-12X24-RUN
+   12 x 24 Running
+   24" x 12"
+   True size.
+
+STONE-24X48-RUN
+   24 x 48 Panels, Running
+   48" x 24"
+   True size.
+
+STONE-ASHLAR-MIX
+   Mixed Ashlar
+   Pieces from 8" to 24", on a 4" grid
+   True size.
+
+STONE-LEDGE
+   Ledgestone
+   Courses 1" to 3", pieces 7" to 21"
+   True size.
+
+STONE-ROUGH-COURSE
+   Rough Coursed
+   Courses 6" to 10", pieces 9" to 27"
+   True size.
+
+STONE-RUBBLE
+   Rubble
+   Stones about 8" to 16", 6' x 6' repeat
+   Uncoursed stone in every shape, fitted together, with its mortar. For
+   walls, and for irregular flagstone in plan.
+   True size.
+   Source: Our own drawing
+
+
+TILE
+====
+
+TILE-2X2-GRID
+   2 x 2 Grid
+   2" x 2"
+   True size.
+
+TILE-4X4-GRID
+   4 x 4 Grid
+   4" x 4"
+   True size.
+
+TILE-6X6-GRID
+   6 x 6 Grid
+   6" x 6"
+   True size.
+
+TILE-12X12-GRID
+   12 x 12 Grid
+   12" x 12"
+   True size.
+
+TILE-24X24-GRID
+   24 x 24 Grid
+   24" x 24"
+   True size.
+
+TILE-HEX-1
+   Hexagon, 1 Inch
+   1" across the flats
+   True size.
+   Dense: one hatch can cover about 200 square feet. See LARGE AREAS
+   above.
+
+TILE-HEX-2
+   Hexagon, 2 Inch
+   2" across the flats
+   True size.
+   Dense: one hatch can cover about 800 square feet. See LARGE AREAS
+   above.
+
+TILE-HEX-8
+   Hexagon, 8 Inch
+   8" across the flats
+   True size.
+
+TILE-3X6-RUN
+   3 x 6 Running
+   6" x 3"
+   True size.
+
+TILE-3X6-STACK
+   3 x 6 Stacked
+   6" x 3"
+   True size.
+
+TILE-3X6-HERR45
+   3 x 6 Herringbone, 45 Degrees
+   3" x 6"
+   True size.
+
+TILE-12X24-RUN
+   12 x 24 Running
+   24" x 12"
+   True size.
+
+TILE-12X24-THIRD
+   12 x 24 One-Third Running
+   24" x 12"
+   True size.
+
+TILE-6X36-THIRD
+   6 x 36 Plank, One-Third
+   36" x 6"
+   True size.
+
+TILE-OCT-DOT
+   Octagon and Dot, 8 Inch
+   8" octagon, 3 1/2" dot
+   True size.
+   Source: Common size, not checked against a source
+
+TILE-PINWHEEL
+   Pinwheel, 12 and 6 Inch
+   12" and 6"
+   True size.
+
+TILE-FISHSCALE-4
+   Fish Scale, 4 Inch
+   Scales 4" wide, 2" exposed
+   Also called scallop or fan tile. The curves are drawn with short,
+   straight lines.
+   True size.
+   Dense: one hatch can cover about 350 square feet. See LARGE AREAS
+   above.
+   Source: Common size, not checked against a source
+
+TILE-PICKET-3X12
+   Picket, 3 x 12
+   3" wide, 12" from point to point
+   Long hexagons, set upright. Turn the hatch 90 degrees to lay them flat.
+   True size.
+   Source: Common size, not checked against a source
+
+TILE-LANTERN-4X6
+   Lantern, 4 x 6
+   4" wide, 6" tall
+   Also called arabesque. The curves are drawn with short, straight lines.
+   True size.
+   Dense: one hatch can cover about 650 square feet. See LARGE AREAS
+   above.
+   Source: Common size, not checked against a source
+
+TILE-PENNY-1
+   Penny Round, 1 Inch
+   31/32" rounds, 1 1/16" from center to center
+   Small rounds in staggered rows. For large-scale drawings: it closes up
+   at small ones. One hatch covers about 50 square feet. A larger one
+   comes out blank, so split it.
+   True size.
+   Dense: one hatch can cover about 50 square feet. See LARGE AREAS above.
+   Source: Common size, not checked against a source
+
+
+WOOD
+====
+
+WOOD-LAP-4
+   Lap Siding, 4 Inch
+   4" exposure
+   True size.
+
+WOOD-LAP-6
+   Lap Siding, 6 Inch
+   6" exposure
+   True size.
+
+WOOD-LAP-8
+   Lap Siding, 8 Inch
+   8" exposure
+   True size.
+
+WOOD-BATTEN-12
+   Board and Batten, 12 Inch
+   2 1/2" battens at 12"
+   True size.
+   Source: Common size, not checked against a source
+
+WOOD-BATTEN-16
+   Board and Batten, 16 Inch
+   2 1/2" battens at 16"
+   True size.
+   Source: Common size, not checked against a source
+
+WOOD-VERT-6
+   Vertical Boards, 6 Inch
+   6" boards
+   True size.
+
+WOOD-STRIP-2-1-4
+   Strip Floor, 2 1/4 Inch
+   2 1/4" strips, 18" to 54" long
+   True size.
+
+WOOD-PLANK-5
+   Plank Floor, 5 Inch
+   5" planks, 24" to 72" long
+   True size.
+
+WOOD-PLANK-7
+   Plank Floor, 7 Inch
+   7" planks, 24" to 72" long
+   True size.
+
+WOOD-PARQUET-6
+   Parquet, 6 Inch
+   6" squares of 1" slats
+   True size.
+
+WOOD-CHEVRON-5
+   Chevron Floor
+   Boards 4.95" wide, at 45 degrees
+   True size.
+
+WOOD-DECK-6
+   Decking, 5 1/2 Inch
+   5 1/2" boards, 1/8" gaps
+   True size.
+   Source: Common size, not checked against a source
+
+
+SUPER-SIZED WOOD
+================
+
+WOOD-XL-QUIET
+   Quiet Grain
+   Lines about 1 1/2" apart. Repeats every 12' x 4'
+   Long, gentle lines, with two narrow slivers and no knots. Turn it 90
+   degrees for upright grain. A large pattern: use it at 1/4" scale or
+   larger.
+   True size.
+   Source: Our own drawing
+
+WOOD-XL-GRAIN
+   Grain With Knots
+   Lines about 1 1/2" apart. Repeats every 12' x 4'
+   Long lines that part around two knots and three narrow slivers. Turn it
+   90 degrees for upright grain. A large pattern: use it at 1/4" scale or
+   larger.
+   True size.
+   Source: Our own drawing
+
+WOOD-XL-KNOTTY
+   Knotty Grain
+   Lines about 1 1/2" apart. Repeats every 8' x 4'
+   Bold, wavy lines around five knots. Turn it 90 degrees for upright
+   grain. A large pattern: use it at 1/4" scale or larger.
+   True size.
+   Source: Our own drawing
+
+WOOD-XL-PLANK-8
+   Plank Floor With Grain, 8 Inch
+   8" boards, 6 to 10 feet long. Repeats every 16' x 4'
+   Boards with staggered end joints. Each board has its own grain: flames,
+   knots, or plain. A large pattern: use it at 1/4" scale or larger.
+   True size.
+   Source: Our own drawing
+
+WOOD-XL-PANEL-12
+   Board Paneling With Grain, 12 Inch
+   12" upright boards. Repeats every 4' x 12'
+   Full-height boards. Each one has its own grain. Set the hatch origin at
+   the bottom of the wall, and keep each area within 12 feet: the boards
+   end there. A large pattern: use it at 1/4" scale or larger.
+   True size.
+   Source: Our own drawing
+
+
+ROOFING
+=======
+
+SHINGLE-3TAB
+   Asphalt, Three-Tab
+   12" tabs, 5" exposure
+   True size.
+   Source: Common size, not checked against a source
+
+SHINGLE-LAMINATE
+   Asphalt, Laminated
+   5 5/8" exposure, tabs 6" to 18"
+   True size.
+   Source: Common size, not checked against a source
+
+SHINGLE-WOOD-5
+   Wood Shingles
+   5" exposure, 4" to 12" wide
+   True size.
+   Source: Common size, not checked against a source
+
+SHAKE-10
+   Wood Shakes
+   10" exposure, 4" to 12" wide
+   True size.
+   Source: Common size, not checked against a source
+
+SLATE-10X8
+   Slate
+   10" wide, 8 1/2" exposure
+   True size.
+   Source: Common size, not checked against a source
+
+SHINGLE-FISHSCALE-5
+   Fish Scale Shingles
+   5" wide, 5" exposure
+   Rounded wood shingles, for Victorian gables and walls.
+   True size.
+   Source: Common size, not checked against a source
+
+SLATE-PEAKED-10
+   Peaked Slate
+   10" wide, 7" exposure
+   Slates with pointed ends, laid in staggered rows.
+   True size.
+   Source: Common size, not checked against a source
+
+
+METAL
+=====
+
+METAL-SEAM-12
+   Standing Seam, 12 Inch
+   Seams at 12"
+   True size.
+
+METAL-SEAM-16
+   Standing Seam, 16 Inch
+   Seams at 16"
+   True size.
+
+METAL-SEAM-18
+   Standing Seam, 18 Inch
+   Seams at 18"
+   True size.
+
+METAL-RIB-7-2
+   Box Rib, 7.2 Inch
+   Ribs at 7.2"
+   True size.
+   Source: Common size, not checked against a source
+
+METAL-CORR-2-2-3
+   Corrugated, 2 2/3 Inch
+   Waves at 2 2/3"
+   True size.
+   Source: Common size, not checked against a source
+
+METAL-PANEL-48X24
+   Flat Panels, 48 x 24
+   48" x 24"
+   True size.
+
+METAL-CHAINLINK-2
+   Chain Link, 2 Inch
+   Diamonds 2" on a side
+   Woven wire fence. Each wire hooks around the next one.
+   True size.
+   Dense: one hatch can cover about 700 square feet. See LARGE AREAS
+   above.
+   Source: Common size, not checked against a source
+
+METAL-GRATE-19-4
+   Bar Grating
+   3/16" bars at 1 3/16", cross bars at 4"
+   Steel walkway grating in plan. The bars that carry the load run up the
+   sheet.
+   True size.
+   Source: Common size, not checked against a source
+
+
+CONCRETE
+========
+
+CONC-FORM-4X8
+   Form Panels With Ties
+   48" x 96" panels, ties at 24"
+   True size.
+
+CONC-BOARD-6
+   Board-Formed, 6 Inch
+   6" boards
+   True size.
+
+CONC-TERRAZZO
+   Terrazzo
+   Chips 1/16" to 1/8", 1 1/2" repeat
+   Stone chips and dots, in plan or section. Sized on paper.
+   Paper size.
+
+
+CEILINGS
+========
+
+CEILING-24X24
+   24 x 24 Grid
+   24" x 24"
+   True size.
+
+CEILING-24X48
+   24 x 48 Grid
+   48" x 24"
+   True size.
+
+
+MATERIALS IN SECTION
+====================
+
+SECT-BRICK
+   Brick
+   Lines 0.088" apart
+   Paper size.
+
+SECT-BLOCK
+   Concrete Block
+   Crossed lines 0.088" apart
+   Paper size.
+
+SECT-STEEL
+   Steel
+   Line pairs 0.088" apart
+   Paper size.
+
+SECT-RIGID-INSUL
+   Rigid Insulation
+   Diamonds in 1/8" bands
+   Paper size.
+
+SECT-EARTH
+   Earth
+   Groups of 3, 3/16" square
+   Paper size.
+
+SECT-SAND
+   Sand, Mortar, and Plaster
+   Dots about 0.1" apart
+   Paper size.
+
+SECT-GYPSUM
+   Gypsum Board
+   Dots about 0.17" apart
+   Paper size.
+
+SECT-CONCRETE
+   Concrete
+   Stones and dots, 3/4" repeat
+   Paper size.
+
+SECT-PLYWOOD
+   Plywood
+   Plies 1/16" apart
+   Paper size.
+
+SECT-ALUMINUM
+   Aluminum
+   Lines 0.088" apart, with short lines across
+   Solid lines one way, and short lines the other way. Lighter than block,
+   and not to be mistaken for steel.
+   Paper size.
+
+SECT-OSB
+   Oriented Strand Board (OSB)
+   Flat strands, 1/2" repeat
+   Short strands, nearly level. Turn the hatch to follow the board.
+   Paper size.
+   Dense: one hatch can cover about 28" x 28" on paper. See LARGE AREAS
+   above.
+
+SECT-CEMENT-BD
+   Cement Board, Dots
+   Dots about 0.09" apart
+   The plain one. Denser than gypsum board.
+   Paper size.
+   Dense: one hatch can cover about 27" x 27" on paper. See LARGE AREAS
+   above.
+
+SECT-CEMENT-BD-MESH
+   Cement Board, With Mesh
+   Dots, and mesh lines 3/16" apart
+   For board with glass mesh at its faces. Turn the hatch to follow the
+   board.
+   Paper size.
+
+SECT-FIBER-CEMENT
+   Fiber Cement Board
+   Dots and short fibers, 3/8" repeat
+   For fiber cement panels and siding.
+   Paper size.
+   Dense: one hatch can cover about 24" x 24" on paper. See LARGE AREAS
+   above.
+
+SECT-INSUL-FOAM
+   Spray Foam Insulation
+   Bubbles 1/16" to 5/32", 1/2" repeat
+   Closed bubbles, for foam sprayed or poured in place.
+   Paper size.
+   Dense: one hatch can cover about 14" x 14" on paper. See LARGE AREAS
+   above.
+
+SECT-BATT-3-1-2
+   Batt Insulation, 3 1/2 Inch
+   3 1/2" thick
+   True size, so the scale stays 1 in an inch drawing. Set the hatch
+   origin at a corner of the wall cavity, and turn the hatch 90 degrees
+   for an upright wall.
+   True size.
+   Dense: one hatch can cover about 300 square feet. See LARGE AREAS
+   above.
+
+SECT-BATT-5-1-2
+   Batt Insulation, 5 1/2 Inch
+   5 1/2" thick
+   True size, so the scale stays 1 in an inch drawing. Set the hatch
+   origin at a corner of the wall cavity, and turn the hatch 90 degrees
+   for an upright wall.
+   True size.
+   Dense: one hatch can cover about 800 square feet. See LARGE AREAS
+   above.
+
+SECT-BATT-7-1-4
+   Batt Insulation, 7 1/4 Inch
+   7 1/4" thick
+   True size, so the scale stays 1 in an inch drawing. Set the hatch
+   origin at a corner of the wall cavity, and turn the hatch 90 degrees
+   for an upright wall.
+   True size.
+
+SECT-GRAVEL
+   Gravel
+   Stones about 1/8", 1/2" repeat
+   Loose rounded stones, for base and drainage.
+   Paper size.
+   Dense: one hatch can cover about 18" x 18" on paper. See LARGE AREAS
+   above.
+
+SECT-ROCK
+   Rock
+   Fitted pieces about 1/8" to 1/4"
+   Solid rock, with its cracks.
+   Paper size.
+
+SECT-HARDWOOD-FLAME
+   Hardwood, Plain Sawn
+   Rings 3/64" to 5/64" apart
+   Solid hardwood trim, with the flame of the grain. Turn the hatch to
+   suit the piece.
+   Paper size.
+   Dense: one hatch can cover about 14" x 14" on paper. See LARGE AREAS
+   above.
+
+SECT-HARDWOOD-QTR
+   Hardwood, Quarter Sawn
+   Rings 1/32" to 1/16" apart
+   Solid hardwood trim, with rings nearly straight across.
+   Paper size.
+   Dense: one hatch can cover about 28" x 28" on paper. See LARGE AREAS
+   above.
+
+SECT-HARDWOOD-CURVE
+   Hardwood, Curved Rings
+   Rings 3/64" to 3/32" apart
+   Solid hardwood trim, cut nearer the heart, with wide curved rings.
+   Paper size.
+   Dense: one hatch can cover about 22" x 22" on paper. See LARGE AREAS
+   above.
+
+
+EARTHWORK IN SECTION
+====================
+
+EARTH-FILL-COMPACT
+   Compacted Fill
+   Groups of 4 lines, 5/32" long, 3/16" from group to group
+   Engineered or compacted fill: groups of upright and level lines. Earth
+   left in place is the slanted one (SECT-EARTH). Some offices use the
+   slanted one for both.
+   Paper size.
+   Source: US Department of Veterans Affairs, detail SD320000-16 (December
+   2008), for the arrangement
+
+EARTH-FILL-LOOSE
+   Loose Fill
+   Short lines, pebbles, and dots, 3/4" repeat
+   Backfill and uncompacted soil, in no order.
+   Paper size.
+   Dense: one hatch can cover about 25" x 25" on paper. See LARGE AREAS
+   above.
+
+EARTH-CLAY
+   Clay
+   Long and short level lines, 1/16" apart
+   Clay and other fine, sticky soil. A drafting symbol, not the one for
+   soil-boring logs.
+   Paper size.
+
+EARTH-SILT
+   Silt
+   Lines and pairs of dots, 1/8" apart
+   Silt, and fine sandy soil. A drafting symbol, not the one for soil-
+   boring logs.
+   Paper size.
+
+EARTH-TOPSOIL
+   Topsoil
+   Roots and dots, 1" by 3/4" repeat
+   Planting soil, with fine roots. Keep it upright: the roots grow down.
+   Paper size.
+
+EARTH-CRUSHED
+   Crushed Stone
+   Sharp stones about 1/8", 3/4" repeat
+   Aggregate base and drainage stone with sharp edges. For round stones,
+   use SECT-GRAVEL.
+   Paper size.
+   Dense: one hatch can cover about 19" x 19" on paper. See LARGE AREAS
+   above.
+
+EARTH-RIPRAP
+   Riprap
+   Large stones about 1/4" to 3/8", 1 1/2" repeat
+   Large, broken stone on slopes and banks. Works in section and in plan.
+   Paper size.
+
+
+GROUND COVER IN PLAN
+====================
+
+GROUND-GRASS
+   Grass, Tufts
+   Tufts 1/8" tall, 1 1/4" repeat
+   Lawn, with tufts and dots. Keep it upright on the sheet.
+   Paper size.
+
+GROUND-LAWN
+   Lawn, Dots
+   Dots about 0.1" apart, 1" repeat
+   The quiet one, for large areas of lawn.
+   Paper size.
+
+GROUND-MEADOW
+   Tall Grasses
+   Clumps about 1/4" tall, 1 1/2" repeat
+   Meadow, prairie, and ornamental grasses. Keep it upright on the sheet.
+   Paper size.
+
+GROUND-PLANTS
+   Groundcover Plants
+   Leafy sprigs about 1/4" long, 1 3/4" repeat
+   Low, spreading plants, such as ivy or pachysandra.
+   Paper size.
+
+GROUND-MASS
+   Massed Plants
+   Round plants about 1/4" across, 1 1/2" repeat
+   Perennials and low shrubs, planted in a mass, seen from above.
+   Paper size.
+   Dense: one hatch can cover about 27" x 27" on paper. See LARGE AREAS
+   above.
+
+GROUND-MULCH
+   Mulch
+   Bark chips about 1/8", 1" repeat
+   Shredded bark and wood chips, in every direction.
+   Paper size.
+
+GROUND-RIVERROCK
+   River Rock
+   Stones about 4" to 8", 3' x 3' repeat
+   Round stones, close together, in plan. Best at 1/2" scale or larger.
+   True size.
+   Source: Our own drawing
+
+GROUND-RAIL
+   Railroad Track
+   4' 8 1/2" between rails, 8' 6" ties at 21", tracks at 14'
+   Track in plan. Hatch a strip 14' wide for one track, with the hatch
+   origin on its lower edge.
+   True size.
+   Source: Common size, not checked against a source
+
+
+FREE-FORM
+=========
+
+FREE-CHECKER-SOLID
+   Checker, Solid
+   Diamonds 1/8" wide
+   Filled with lines 1/256" apart, which close up into solid black with a
+   pen of 0.10 mm or wider. Sized on paper: at 1:50, set the scale to 50
+   in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 8" x 8" on paper. See LARGE AREAS
+   above.
+
+FREE-CHECKER-LINED
+   Checker, Lined
+   Diamonds 1/8" wide, filled with lines
+   The light one: each dark square is drawn with four lines. Sized on
+   paper: at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+   Dense: one hatch can cover about 20" x 20" on paper. See LARGE AREAS
+   above.
+
+FREE-DOTS-SOLID
+   Dots, Solid
+   Dots 1/16" wide, staggered
+   Filled with lines 1/256" apart, which close up into solid black with a
+   pen of 0.10 mm or wider. Sized on paper: at 1:50, set the scale to 50
+   in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 9" x 9" on paper. See LARGE AREAS
+   above.
+
+FREE-RINGS
+   Small Rings
+   Rings 3/64" wide, staggered
+   Open circles. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 12" x 12" on paper. See LARGE AREAS
+   above.
+
+FREE-RINGS-BOLD
+   Small Rings, Bold
+   Rings 1/16" wide, staggered
+   Open circles with a thick edge. Sized on paper: at 1:50, set the scale
+   to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 7" x 7" on paper. See LARGE AREAS
+   above.
+
+FREE-X
+   Small Crosses
+   Crosses 5/128" wide, staggered
+   Light and even, for large areas. Sized on paper: at 1:50, set the scale
+   to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+FREE-HOOKS
+   Hooks
+   Quarter circles 5/128" wide, staggered
+   Small curved marks. Sized on paper: at 1:50, set the scale to 50 in an
+   inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 17" x 17" on paper. See LARGE AREAS
+   above.
+
+FREE-GRID-BROKEN
+   Broken Grid
+   Grid 1/8" apart
+   The level lines break at each crossing, and the upright lines break
+   between them. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 27" x 27" on paper. See LARGE AREAS
+   above.
+
+FREE-LATTICE
+   Lattice
+   Lines 3/32" apart, both ways
+   A square grid, turned 45 degrees. Sized on paper: at 1:50, set the
+   scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+FREE-ZIGZAG
+   Zigzag
+   Lines 1/8" apart
+   Sharp, upright zigzags. Sized on paper: at 1:50, set the scale to 50 in
+   an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+FREE-SCALLOPS
+   Scallops
+   Scallops 9/32" wide, rows 5/32" apart
+   Hanging curves that meet in points. Works for water. Sized on paper: at
+   1:50, set the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 27" x 27" on paper. See LARGE AREAS
+   above.
+
+FREE-RIBBON
+   Ribbon
+   Lines 3/16" apart
+   Upright lines that swing from side to side in round loops. Sized on
+   paper: at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+   Dense: one hatch can cover about 17" x 17" on paper. See LARGE AREAS
+   above.
+
+FREE-LIGHTNING
+   Lightning
+   Steps 1/4" wide, rows 1/8" apart
+   Long slopes with short, upright returns. Sized on paper: at 1:50, set
+   the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+FREE-STARS
+   Stars
+   Six-pointed stars 3/32" tall, staggered
+   Outlines only. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 15" x 15" on paper. See LARGE AREAS
+   above.
+
+FREE-TICKS
+   Ticks
+   Marks 1/16" wide, staggered
+   Open corners, like small arrowheads. Sized on paper: at 1:50, set the
+   scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+FREE-WAVES-TALL
+   Tall Waves
+   Waves 5/32" wide, rows 5/32" apart
+   Steep, rounded waves. Sized on paper: at 1:50, set the scale to 50 in
+   an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 15" x 15" on paper. See LARGE AREAS
+   above.
+
+FREE-WAVES-SOFT
+   Soft Waves
+   Waves 3/8" wide, rows 1/8" apart
+   Low, slow waves. Works for water. Sized on paper: at 1:50, set the
+   scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 21" x 21" on paper. See LARGE AREAS
+   above.
+
+FREE-DASHES
+   Slanted Dashes
+   Dashes 7/64" long, 3/16" apart
+   Short slanted lines in straight rows. Sized on paper: at 1:50, set the
+   scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+FREE-TRIANGLES
+   Triangles
+   Triangles 5/64" tall, staggered
+   Outlines only. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+
+FREE-CANE
+   Woven Cane
+   Pairs of strands 3/16" apart
+   Chair caning: pairs of strands both ways, with one strand on each
+   diagonal. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+
+
+CLASSICAL GREEK
+===============
+
+GREEK-KEY
+   Greek Key
+   Band 5/16" high, 3/8" from row to row
+   The meander, drawn with one line between two borders. For one border,
+   hatch a strip one band high, with the hatch origin on its lower edge.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+
+GREEK-KEY-OUTLINE
+   Greek Key, Outlined
+   Band 15/32" high, 9/16" from row to row
+   A wide meander, drawn by its two edges. For one border, hatch a strip
+   one band high, with the hatch origin on its lower edge. Sized on paper:
+   at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+
+GREEK-KEY-SOLID
+   Greek Key, Solid
+   Band 5/16" high, 3/8" from row to row
+   Filled with lines 1/256" apart, which close up into solid black with a
+   pen of 0.10 mm or wider. For one border, hatch a strip one band high,
+   with the hatch origin on its lower edge. Sized on paper: at 1:50, set
+   the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 8" x 8" on paper. See LARGE AREAS
+   above.
+
+GREEK-KEY-LONG
+   Greek Key, Long
+   Band 7/16" high, 1/2" from row to row
+   A meander with one more turn in each key. For one border, hatch a strip
+   one band high, with the hatch origin on its lower edge. Sized on paper:
+   at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+
+GREEK-KEY-ALLOVER
+   Greek Key, Allover
+   Rows 1/4" apart
+   Rows of the meander that face left and right by turns, with no borders.
+   For fields, not for bands. Sized on paper: at 1:50, set the scale to 50
+   in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 27" x 27" on paper. See LARGE AREAS
+   above.
+
+GREEK-WAVE
+   Running Wave
+   Band 23/64" high, 7/16" from row to row
+   The wave scroll, or Vitruvian scroll: each wave curls over the next.
+   For one border, hatch a strip one band high, with the hatch origin on
+   its lower edge. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 18" x 18" on paper. See LARGE AREAS
+   above.
+
+GREEK-GUILLOCHE
+   Guilloche
+   Band 3/8" high, 15/32" from row to row
+   Two strands that weave over and under around a row of eyes. For one
+   border, hatch a strip one band high, with the hatch origin on its lower
+   edge. Sized on paper: at 1:50, set the scale to 50 in an inch drawing,
+   or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 12" x 12" on paper. See LARGE AREAS
+   above.
+
+GREEK-EGG-DART
+   Egg and Dart
+   Band 3/8" high, 7/16" from row to row
+   The carved molding seen from the front: eggs in their shells, with a
+   dart between each pair. For one border, hatch a strip one band high,
+   with the hatch origin on its lower edge. Sized on paper: at 1:50, set
+   the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 14" x 14" on paper. See LARGE AREAS
+   above.
+
+GREEK-BEAD-REEL
+   Bead and Reel
+   Band 11/64" high, 1/4" from row to row
+   The small carved molding that often runs under egg and dart: one round
+   bead, then two thin reels. For one border, hatch a strip one band high,
+   with the hatch origin on its lower edge. Sized on paper: at 1:50, set
+   the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 11" x 11" on paper. See LARGE AREAS
+   above.
+
+GREEK-PALMETTE
+   Palmette and Lotus
+   Band 29/64" high, 1/2" from row to row
+   The anthemion: fan-shaped palmettes and lotus buds by turns, joined by
+   scrolls. For one border, hatch a strip one band high, with the hatch
+   origin on its lower edge. Sized on paper: at 1:50, set the scale to 50
+   in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 11" x 11" on paper. See LARGE AREAS
+   above.
+
+GREEK-LAUREL
+   Laurel
+   Band 19/64" high, 3/8" from row to row
+   Pairs of leaves and berries along a stem. For one border, hatch a strip
+   one band high, with the hatch origin on its lower edge. Sized on paper:
+   at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+   Dense: one hatch can cover about 8" x 8" on paper. See LARGE AREAS
+   above.
+
+GREEK-ROSETTE
+   Rosettes
+   Flowers 19/64" wide, staggered
+   Eight-petaled flowers, for fields and coffered ceilings. Sized on
+   paper: at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+   Dense: one hatch can cover about 9" x 9" on paper. See LARGE AREAS
+   above.
+
+GREEK-KEY-FACING
+   Greek Key, Facing
+   Band 5/16" high, 3/8" from row to row
+   Keys that turn left and right by turns, as one line. For one border,
+   hatch a strip one band high, with the hatch origin on its lower edge.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+
+GREEK-SPIRALS
+   Running Spirals
+   Band 13/32" high, 15/32" from row to row
+   One line that winds into each spiral and out again. For one border,
+   hatch a strip one band high, with the hatch origin on its lower edge.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 15" x 15" on paper. See LARGE AREAS
+   above.
+
+GREEK-WAVE-SOLID
+   Running Wave, Solid
+   Band 25/64" high, 7/16" from row to row
+   Filled with lines 1/256" apart, which close up into solid black with a
+   pen of 0.10 mm or wider. For one border, hatch a strip one band high,
+   with the hatch origin on its lower edge. Sized on paper: at 1:50, set
+   the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 13" x 13" on paper. See LARGE AREAS
+   above.
+
+GREEK-SCROLL
+   Vine Scroll
+   Band 25/64" high, 1/2" from row to row
+   A waving stem that sends a spiral into each hollow. Also called a
+   rinceau. For one border, hatch a strip one band high, with the hatch
+   origin on its lower edge. Sized on paper: at 1:50, set the scale to 50
+   in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 17" x 17" on paper. See LARGE AREAS
+   above.
+
+GREEK-LEAF-DART
+   Leaf and Dart
+   Band 3/8" high, 7/16" from row to row
+   Heart-shaped leaves with a dart between each pair: the carving of the
+   cyma reversa, or Lesbian cymatium. For one border, hatch a strip one
+   band high, with the hatch origin on its lower edge. Sized on paper: at
+   1:50, set the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 13" x 13" on paper. See LARGE AREAS
+   above.
+
+GREEK-GUILLOCHE-RINGS
+   Guilloche With Rings
+   Band 7/16" high, 1/2" from row to row
+   Two strands that weave around a row of double rings. For one border,
+   hatch a strip one band high, with the hatch origin on its lower edge.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 12" x 12" on paper. See LARGE AREAS
+   above.
+
+GREEK-ROSETTE-SQUARES
+   Rosettes in Squares
+   Band 13/32" high, 15/32" from row to row
+   A flower in each square. For one border, hatch a strip one band high,
+   with the hatch origin on its lower edge. Sized on paper: at 1:50, set
+   the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 10" x 10" on paper. See LARGE AREAS
+   above.
+
+GREEK-PALMETTE-OVALS
+   Palmettes in Ovals
+   Band 7/16" high, 1/2" from row to row
+   A palmette inside each oval, with a bud between them. For one border,
+   hatch a strip one band high, with the hatch origin on its lower edge.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 10" x 10" on paper. See LARGE AREAS
+   above.
+
+
+ART DECO AND ART NOUVEAU
+========================
+
+DECO-REEDS
+   Gathered Reeds
+   Bundles 15/64" wide, tied every 1 1/4"
+   Bundles of upright lines, drawn together at each tie, in staggered
+   columns. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 14" x 14" on paper. See LARGE AREAS
+   above.
+
+DECO-FANS
+   Diamond Fans
+   Diamonds 7/16" wide, 1/2" tall
+   A fan of straight lines in each diamond. Sized on paper: at 1:50, set
+   the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+DECO-SCALES
+   Pointed Scales
+   Scales 1/2" wide, 3/8" from row to row
+   Nested scales that rise to a point, one row behind the next. Sized on
+   paper: at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+   Dense: one hatch can cover about 11" x 11" on paper. See LARGE AREAS
+   above.
+
+DECO-PALMS
+   Palm Columns
+   Columns 3/8" wide, 3/4" from crown to crown
+   Columns of upright lines that spread at the top like palms, in
+   staggered rows. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 14" x 14" on paper. See LARGE AREAS
+   above.
+
+NOUVEAU-PEACOCK
+   Peacock Feathers
+   Feathers 3/4" wide, 9/16" from row to row
+   Overlapping peacock feathers, each with its eye. Sized on paper: at
+   1:50, set the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 11" x 11" on paper. See LARGE AREAS
+   above.
+
+NOUVEAU-WHIPLASH
+   Whiplash Stems
+   Stems 1/2" apart, 1" repeat
+   Swaying stems with buds on long, whip-like curves. Keep it upright on
+   the sheet. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 14" x 14" on paper. See LARGE AREAS
+   above.
+
+
+HAND-DRAWN
+==========
+
+HAND-STROKES-LONG
+   Hand Strokes, Long
+   Strokes about 3/32" to 1/4" long, 1 1/2" repeat
+   Loose upright strokes, for grass, fur, thatch, and soft shading. Sized
+   on paper: at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+   Dense: one hatch can cover about 24" x 24" on paper. See LARGE AREAS
+   above.
+
+HAND-STROKES-SHORT
+   Hand Strokes, Short
+   Strokes about 3/64" to 1/8" long, 1 1/4" repeat
+   Short, quick strokes with more lean. Sized on paper: at 1:50, set the
+   scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 17" x 17" on paper. See LARGE AREAS
+   above.
+
+HAND-STREAKS
+   Hand Streaks
+   Lines 1/16" apart, 1" x 2" repeat
+   Long upright lines, with darker bands where the strokes double up. For
+   rain, reeds, bark, and shade. Sized on paper: at 1:50, set the scale to
+   50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-STIPPLE
+   Stipple
+   Dots about 3/32" apart, 1 1/4" repeat
+   Pen dots, spaced by eye. Sized on paper: at 1:50, set the scale to 50
+   in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 25" x 25" on paper. See LARGE AREAS
+   above.
+
+HAND-STIPPLE-OPEN
+   Stipple, Open
+   Dots about 3/16" apart, 1 1/2" repeat
+   A few pen dots, for large, quiet areas. Sized on paper: at 1:50, set
+   the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-STIPPLE-FADE
+   Stipple, Fading
+   Dense to open over 2", 1" wide repeat
+   Dark at the top, and open at the bottom. It starts again every 2" on
+   paper, so set the hatch origin at the top or bottom of the area, and
+   keep the area no taller than that. Turn it to shade from another side.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 18" x 18" on paper. See LARGE AREAS
+   above.
+
+HAND-SCRIBBLE
+   Scribble, Loose
+   Loops about 1/8" to 3/8" wide, 1 1/2" repeat
+   Loose, looping pen lines. Sized on paper: at 1:50, set the scale to 50
+   in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 22" x 22" on paper. See LARGE AREAS
+   above.
+
+HAND-SCRIBBLE-DENSE
+   Scribble, Dense
+   Loops about 1/16" to 1/4" wide, 1 1/2" repeat
+   Many looping pen lines on top of each other. For shrubs, steel wool,
+   and dark, busy fills. Sized on paper: at 1:50, set the scale to 50 in
+   an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 15" x 15" on paper. See LARGE AREAS
+   above.
+
+HAND-CONTOURS
+   Contours
+   Lines about 3/64" apart, 2" repeat
+   Flowing lines, arches, and rings, like a fingerprint or a contour map.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 16" x 16" on paper. See LARGE AREAS
+   above.
+
+HAND-LINES
+   Hand Lines
+   Lines about 1/16" apart, 1 1/2" repeat
+   Level pen lines with a slight waver. Turn it to run the lines another
+   way. Sized on paper: at 1:50, set the scale to 50 in an inch drawing,
+   or 1270 in millimeters.
+   Paper size.
+
+HAND-LINES-OPEN
+   Hand Lines, Open
+   Lines about 1/8" apart, 1 1/2" repeat
+   The quiet one, with wide spaces. Turn it to run the lines another way.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+
+HAND-LINES-UPRIGHT
+   Hand Lines, Upright
+   Lines about 3/64" apart, 1 1/2" repeat
+   Close, upright lines that crowd and part. Turn it to run the lines
+   another way. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-LINES-BROKEN
+   Hand Lines, Broken
+   Lines about 3/64" apart, 1 1/2" repeat
+   Level lines with small breaks. For still water, siding, and shade. Turn
+   it to run the lines another way. Sized on paper: at 1:50, set the scale
+   to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-LINES-BROKEN-OPEN
+   Hand Lines, Broken, Open
+   Lines about 3/32" apart, 1 1/2" repeat
+   Level lines with small breaks, and more space. Turn it to run the lines
+   another way. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-LINES-BROKEN-UP
+   Hand Lines, Broken, Upright
+   Lines about 3/32" apart, 1 1/2" repeat
+   Upright lines with small breaks. Turn it to run the lines another way.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+
+HAND-DIAGONAL
+   Hand Diagonal
+   Lines about 3/32" apart, 1 1/2" repeat
+   Slanted pen lines. Sized on paper: at 1:50, set the scale to 50 in an
+   inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-DIAGONAL-UNEVEN
+   Hand Diagonal, Uneven
+   Lines about 1/16" apart, 1 1/2" repeat
+   Slanted pen lines that crowd and part. Sized on paper: at 1:50, set the
+   scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-DIAGONAL-BROKEN
+   Hand Diagonal, Broken
+   Lines about 1/16" apart, 1 1/2" repeat
+   Slanted pen lines with small breaks. Sized on paper: at 1:50, set the
+   scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-LATTICE
+   Hand Lattice
+   Lines about 3/32" apart, both ways
+   Crossed pen lines. Sized on paper: at 1:50, set the scale to 50 in an
+   inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-LATTICE-BROKEN
+   Hand Lattice, Broken
+   Lines about 7/64" apart, both ways
+   Crossed pen lines with small breaks. Sized on paper: at 1:50, set the
+   scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-DIAMOND
+   Hand Diamonds
+   Diamonds about 5/64" wide, 1 1/4" x 2 1/2" repeat
+   Steep lines that cross in tall diamonds. Sized on paper: at 1:50, set
+   the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 27" x 27" on paper. See LARGE AREAS
+   above.
+
+HAND-CHEVRON
+   Hand Chevrons
+   Lines about 5/64" apart, 1 1/2" repeat
+   Broken lines that meet in a V. Sized on paper: at 1:50, set the scale
+   to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-BOARDS
+   Hand Boards With Diagonal
+   Boards 3/16" wide, slanted lines 5/64" apart
+   Heavy upright lines over light, slanted ones. Sized on paper: at 1:50,
+   set the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-HATCH-SLANT
+   Hand Hatching, Slanted
+   Lines about 1/16" apart, 2" x 1" repeat
+   Two sets of slanted strokes that nearly line up. For quick shade. Sized
+   on paper: at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+   Dense: one hatch can cover about 29" x 29" on paper. See LARGE AREAS
+   above.
+
+HAND-HATCH-STEEP
+   Hand Hatching, Steep
+   Lines about 1/16" apart, 3/4" x 1 1/2" repeat
+   Steep strokes that cross at a narrow angle. Sized on paper: at 1:50,
+   set the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 25" x 25" on paper. See LARGE AREAS
+   above.
+
+HAND-HATCH-UPRIGHT
+   Hand Hatching, Upright and Slanted
+   Lines about 3/64" apart, 1 1/2" repeat
+   Dark: close upright strokes with slanted ones across. Sized on paper:
+   at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+   Dense: one hatch can cover about 29" x 29" on paper. See LARGE AREAS
+   above.
+
+HAND-HATCH-DARK
+   Hand Hatching, Dark
+   Lines about 3/64" apart, three ways
+   The darkest one, for small areas and deep shade. Sized on paper: at
+   1:50, set the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 20" x 20" on paper. See LARGE AREAS
+   above.
+
+HAND-HATCH-LEVEL
+   Hand Hatching, Level With Diamonds
+   Lines about 3/64" apart, 2" x 1" repeat
+   Close level strokes, crossed by wide, flat diamonds. Sized on paper: at
+   1:50, set the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 28" x 28" on paper. See LARGE AREAS
+   above.
+
+HAND-LINEN
+   Hand Linen
+   Level lines 5/128" apart, upright lines 3/32" apart
+   A loose weave, like cloth or burlap. Sized on paper: at 1:50, set the
+   scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 26" x 26" on paper. See LARGE AREAS
+   above.
+
+HAND-TANGLE
+   Tangle
+   Straight runs 5/8" to 1 5/8" long, 1 1/2" repeat
+   Straight pen lines that cross every which way. For brush, wire, and
+   loose fill. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-RINGS
+   Hand Rings
+   Rings about 1/16" apart, 2" repeat
+   Rings around a center, cut off in 2" squares. For tree rings, raked
+   gravel, and rounded forms. Sized on paper: at 1:50, set the scale to 50
+   in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 22" x 22" on paper. See LARGE AREAS
+   above.
+
+HAND-FANS
+   Hand Fans
+   Arcs 1/16" apart, 1 1/2" x 3/4" repeat
+   Overlapping fans of arcs. For fan-laid cobbles, scales, and water.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 20" x 20" on paper. See LARGE AREAS
+   above.
+
+HAND-COILS
+   Hand Coils
+   Loops 7/64" tall, rows about 5/32" apart
+   Rows of quick loops, like a pen being tested. For insulation, wool, and
+   hedges. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 10" x 10" on paper. See LARGE AREAS
+   above.
+
+HAND-SERPENTINE
+   Hand Serpentine
+   Lines 1/16" apart, 1 1/2" tall
+   One line that runs up and down with round turns, in bands 1 1/2" tall.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+
+HAND-PATCHES
+   Hand Patches
+   Patches about 3/8" wide, 1 1/2" repeat
+   Small patches of crossed lines, each turned its own way. For
+   fieldstone, patchwork, and rubble. Sized on paper: at 1:50, set the
+   scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-JAGGED
+   Hand Jagged Strokes
+   Rows 1/8" apart, 1" repeat
+   Upright rows of quick back-and-forth strokes. For bark, planting, and
+   rough texture. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 16" x 16" on paper. See LARGE AREAS
+   above.
+
+HAND-FLOW
+   Hand Flow
+   Lines about 5/64" apart, 1 1/2" repeat
+   Level lines that rise and dip together. For water, sand, and land.
+   Sized on paper: at 1:50, set the scale to 50 in an inch drawing, or
+   1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 27" x 27" on paper. See LARGE AREAS
+   above.
+
+HAND-RIPPLES
+   Hand Ripples
+   Lines about 1/16" apart, 1 1/2" repeat
+   Small, uneven ripples. For water and corrugated surfaces. Sized on
+   paper: at 1:50, set the scale to 50 in an inch drawing, or 1270 in
+   millimeters.
+   Paper size.
+   Dense: one hatch can cover about 17" x 17" on paper. See LARGE AREAS
+   above.
+
+HAND-SPOTS
+   Hand Spots
+   Spots about 3/32" wide, 1/8" apart
+   Rows of small, scribbled spots. Sized on paper: at 1:50, set the scale
+   to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 9" x 9" on paper. See LARGE AREAS
+   above.
+
+HAND-ZIGZAG
+   Hand Zigzag
+   Peaks 3/16" apart, lines 3/32" apart
+   Rows of loose peaks, one inside the next. Sized on paper: at 1:50, set
+   the scale to 50 in an inch drawing, or 1270 in millimeters.
+   Paper size.
+
+HAND-ARCHES
+   Hand Arches
+   Arches about 1 3/8" wide, lines 1/16" apart
+   Nested arches, the inner ones on legs, one row behind the next, with a
+   wavering line. Sized on paper: at 1:50, set the scale to 50 in an inch
+   drawing, or 1270 in millimeters.
+   Paper size.
+   Dense: one hatch can cover about 21" x 21" on paper. See LARGE AREAS
+   above.
+
+
+INTERNATIONAL MASONRY
+=====================
+
+INTL-AU-BLOCK-390X190
+   Australia, Concrete Block
+   390 x 190 mm block, 400 x 200 mm with joints
+   190 mm thick. 3 courses in 600 mm. Running bond: each course shifts by
+   half a block. Joints 10 mm. One line, centered on each joint.
+   True size.
+   Source: Common size, not checked against a source
+
+INTL-AU-BLOCK-390X190-MORTAR
+   Australia, Concrete Block, With Mortar
+   390 x 190 mm block, 400 x 200 mm with joints
+   190 mm thick. 3 courses in 600 mm. Running bond: each course shifts by
+   half a block. Joints 10 mm. The unit and its mortar are drawn.
+   True size.
+   Source: Common size, not checked against a source
+
+INTL-AU-BRICK-230X76
+   Australia, Standard Brick
+   230 x 76 mm brick, 240 x 85.7 mm with joints
+   110 mm thick. 7 courses in 600 mm. Running bond: each course shifts by
+   half a brick. Upright joints 10 mm, level joints 9.7 mm. One line,
+   centered on each joint.
+   True size.
+   Source: Midland Brick, technical manual and coursing chart
+
+INTL-AU-BRICK-230X76-MORTAR
+   Australia, Standard Brick, With Mortar
+   230 x 76 mm brick, 240 x 85.7 mm with joints
+   110 mm thick. 7 courses in 600 mm. Running bond: each course shifts by
+   half a brick. Upright joints 10 mm, level joints 9.7 mm. The unit and
+   its mortar are drawn.
+   True size.
+   Source: Midland Brick, technical manual and coursing chart
+
+INTL-CN-BRICK-240X53
+   China, Standard Brick
+   240 x 53 mm brick, 250 x 63 mm with joints
+   115 mm thick. 4 bricks in 1 m. Running bond: each course shifts by half
+   a brick. Joints 10 mm. One line, centered on each joint.
+   True size.
+   Source: Standard GB/T 5101, by way of second-hand listings. The joint
+   was not checked
+
+INTL-CN-BRICK-240X53-MORTAR
+   China, Standard Brick, With Mortar
+   240 x 53 mm brick, 250 x 63 mm with joints
+   115 mm thick. 4 bricks in 1 m. Running bond: each course shifts by half
+   a brick. Joints 10 mm. The unit and its mortar are drawn.
+   True size.
+   Source: Standard GB/T 5101, by way of second-hand listings. The joint
+   was not checked
+
+INTL-DE-BRICK-DF-240X52
+   Germany, Thin Format (DF)
+   240 x 52 mm brick, 250 x 62.5 mm with joints
+   115 mm thick. 4 courses in 250 mm. Running bond: each course shifts by
+   half a brick. Upright joints 10 mm, level joints 10.5 mm. One line,
+   centered on each joint.
+   True size.
+   Source: Roeben, clinker formats and layer dimensions
+
+INTL-DE-BRICK-DF-240X52-MORTAR
+   Germany, Thin Format (DF), With Mortar
+   240 x 52 mm brick, 250 x 62.5 mm with joints
+   115 mm thick. 4 courses in 250 mm. Running bond: each course shifts by
+   half a brick. Upright joints 10 mm, level joints 10.5 mm. The unit and
+   its mortar are drawn.
+   True size.
+   Source: Roeben, clinker formats and layer dimensions
+
+INTL-DE-BRICK-NF-240X71
+   Germany, Normal Format (NF)
+   240 x 71 mm brick, 250 x 83.3 mm with joints
+   115 mm thick. 3 courses in 250 mm. Running bond: each course shifts by
+   half a brick. Upright joints 10 mm, level joints 12.3 mm. One line,
+   centered on each joint.
+   True size.
+   Source: Roeben, clinker formats and layer dimensions
+
+INTL-DE-BRICK-NF-240X71-MORTAR
+   Germany, Normal Format (NF), With Mortar
+   240 x 71 mm brick, 250 x 83.3 mm with joints
+   115 mm thick. 3 courses in 250 mm. Running bond: each course shifts by
+   half a brick. Upright joints 10 mm, level joints 12.3 mm. The unit and
+   its mortar are drawn.
+   True size.
+   Source: Roeben, clinker formats and layer dimensions
+
+INTL-EU-CLAY-250X238
+   Central Europe, Clay Block
+   250 x 238 mm block, 250 x 250 mm with joints
+   300 or 380 mm thick. 4 courses in 1 m. The one-line version also fits
+   the 249 mm tall block, which is laid with 1 mm joints. Running bond:
+   each course shifts by half a block. Upright ends interlock, with no
+   mortar. Level joints 12 mm. One line, centered on each joint.
+   True size.
+   Source: Wienerberger data sheets, Porotherm 30 N+F. The 12 mm joint is
+   worked out from the 250 mm course
+
+INTL-EU-CLAY-250X238-MORTAR
+   Central Europe, Clay Block, With Mortar
+   250 x 238 mm block, 250 x 250 mm with joints
+   300 or 380 mm thick. 4 courses in 1 m. The one-line version also fits
+   the 249 mm tall block, which is laid with 1 mm joints. Running bond:
+   each course shifts by half a block. Upright ends interlock, with no
+   mortar. Level joints 12 mm. The unit and its mortar are drawn.
+   True size.
+   Source: Wienerberger data sheets, Porotherm 30 N+F. The 12 mm joint is
+   worked out from the 250 mm course
+
+INTL-EU-CLAY-500X238
+   Central Europe, Clay Partition Block
+   500 x 238 mm block, 500 x 250 mm with joints
+   100 mm thick. 4 courses in 1 m. Running bond: each course shifts by
+   half a block. Upright ends interlock, with no mortar. Level joints 12
+   mm. One line, centered on each joint.
+   True size.
+   Source: Common size, not checked against a source
+
+INTL-EU-CLAY-500X238-MORTAR
+   Central Europe, Clay Partition Block, With Mortar
+   500 x 238 mm block, 500 x 250 mm with joints
+   100 mm thick. 4 courses in 1 m. Running bond: each course shifts by
+   half a block. Upright ends interlock, with no mortar. Level joints 12
+   mm. The unit and its mortar are drawn.
+   True size.
+   Source: Common size, not checked against a source
+
+INTL-IN-BRICK-190X90
+   India, Modular Brick
+   190 x 90 mm brick, 200 x 100 mm with joints
+   90 mm thick. 10 courses in 1 m. Running bond: each course shifts by
+   half a brick. Joints 10 mm. One line, centered on each joint.
+   True size.
+   Source: Indian Standard IS 1077 (1992)
+
+INTL-IN-BRICK-190X90-MORTAR
+   India, Modular Brick, With Mortar
+   190 x 90 mm brick, 200 x 100 mm with joints
+   90 mm thick. 10 courses in 1 m. Running bond: each course shifts by
+   half a brick. Joints 10 mm. The unit and its mortar are drawn.
+   True size.
+   Source: Indian Standard IS 1077 (1992)
+
+INTL-JP-BRICK-210X60
+   Japan, Standard Brick
+   210 x 60 mm brick, 220 x 70 mm with joints
+   100 mm thick. Running bond: each course shifts by half a brick. Joints
+   10 mm. One line, centered on each joint.
+   True size.
+   Source: Second-hand listings. Not checked against the Japanese standard
+
+INTL-JP-BRICK-210X60-MORTAR
+   Japan, Standard Brick, With Mortar
+   210 x 60 mm brick, 220 x 70 mm with joints
+   100 mm thick. Running bond: each course shifts by half a brick. Joints
+   10 mm. The unit and its mortar are drawn.
+   True size.
+   Source: Second-hand listings. Not checked against the Japanese standard
+
+INTL-KR-BRICK-190X57
+   South Korea, Standard Brick
+   190 x 57 mm brick, 200 x 67 mm with joints
+   90 mm thick. 3 courses in 201 mm. Running bond: each course shifts by
+   half a brick. Joints 10 mm. One line, centered on each joint.
+   True size.
+   Source: Common size, not checked against a source
+
+INTL-KR-BRICK-190X57-MORTAR
+   South Korea, Standard Brick, With Mortar
+   190 x 57 mm brick, 200 x 67 mm with joints
+   90 mm thick. 3 courses in 201 mm. Running bond: each course shifts by
+   half a brick. Joints 10 mm. The unit and its mortar are drawn.
+   True size.
+   Source: Common size, not checked against a source
+
+INTL-UK-BLOCK-440X215
+   United Kingdom, Concrete Block
+   440 x 215 mm block, 450 x 225 mm with joints
+   100 mm thick. 1 course is 3 courses of UK brick. Running bond: each
+   course shifts by half a block. Joints 10 mm. One line, centered on each
+   joint.
+   True size.
+   Source: Trade sources. Not checked against the British standard
+
+INTL-UK-BLOCK-440X215-MORTAR
+   United Kingdom, Concrete Block, With Mortar
+   440 x 215 mm block, 450 x 225 mm with joints
+   100 mm thick. 1 course is 3 courses of UK brick. Running bond: each
+   course shifts by half a block. Joints 10 mm. The unit and its mortar
+   are drawn.
+   True size.
+   Source: Trade sources. Not checked against the British standard
+
+INTL-UK-BRICK-215X65
+   United Kingdom, Metric Brick
+   215 x 65 mm brick, 225 x 75 mm with joints
+   102.5 mm thick. 4 courses in 300 mm. Running bond: each course shifts
+   by half a brick. Joints 10 mm. One line, centered on each joint.
+   True size.
+   Source: Designing Buildings, and Travis Perkins, brick sizes
+
+INTL-UK-BRICK-215X65-MORTAR
+   United Kingdom, Metric Brick, With Mortar
+   215 x 65 mm brick, 225 x 75 mm with joints
+   102.5 mm thick. 4 courses in 300 mm. Running bond: each course shifts
+   by half a brick. Joints 10 mm. The unit and its mortar are drawn.
+   True size.
+   Source: Designing Buildings, and Travis Perkins, brick sizes
+
+INTL-UK-CLAY-500X224
+   United Kingdom, Clay Block
+   500 x 224 mm block, 500 x 225 mm with joints
+   100 to 190 mm thick. 4 courses in 900 mm. Running bond: each course
+   shifts by half a block. Upright ends interlock, with no mortar. Level
+   joints 1 mm. Drawn as one line at each joint.
+   True size.
+   Source: Wienerberger UK, Porotherm product pages. The 1 mm joint is
+   worked out from the 225 mm course

@@ -1,0 +1,4 @@
+library/patterns/*.pat -text
+"library/Hatch Library Notes.txt" -text
+library/library.json text eol=lf
+*.rgba -text
