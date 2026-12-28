@@ -9,6 +9,7 @@ use crate::session::{UNIT_COMMENT, is_autocad_name};
 use hatch_manager_protocol::scaled_def;
 use spatial_hatch_kit::model::catalog::{FillPatternDefData, LibraryFolder, LibraryPattern};
 use spatial_hatch_kit::model::editor::{ParsedPattern, parse_pat_text};
+use std::collections::HashSet;
 use std::fs::{self, OpenOptions};
 use std::io::{self, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
@@ -199,15 +200,16 @@ fn add(
     }
 }
 
-/// Every pattern in a file, each with the comments between its header and the next one.
+/// Every pattern in a file, each with the comments between its header and the next one. The first
+/// has the ones above its header too: old files name their unit there.
 fn patterns_in(text: &str) -> Vec<(ParsedPattern, String)> {
     let mut comments: Vec<(String, String)> = Vec::new();
+    let mut above = String::new();
     for line in text.lines().map(str::trim) {
         if let Some(name) = header_name(line) {
-            comments.push((name.to_owned(), String::new()));
-        } else if line.starts_with(';')
-            && let Some((_, own)) = comments.last_mut()
-        {
+            comments.push((name.to_owned(), std::mem::take(&mut above)));
+        } else if line.starts_with(';') {
+            let own = comments.last_mut().map_or(&mut above, |(_, own)| own);
             own.push_str(line);
             own.push('\n');
         }
@@ -278,8 +280,9 @@ pub enum Added {
     Taken {
         /// The file's exact text, for [`Taken::Replace`].
         text: String,
-        /// The file has other patterns too, so it is never replaced.
-        several: bool,
+        /// More than this one pattern would be lost, or the name is in another file, so nothing
+        /// is ever replaced.
+        fixed: bool,
     },
 }
 
@@ -306,29 +309,74 @@ pub fn add_to(
         Err(error) if error.kind() == ErrorKind::NotFound => None,
         Err(_) => return Err(format!("The {name} there could not be read.")),
     };
-    let Some(there) = there else {
-        return write_new(&at, &text, name).map(|()| Added::Saved(name.to_owned()));
-    };
-    if says_the_same(&there, &text) {
+    if there
+        .as_ref()
+        .is_some_and(|there| says_the_same(there, &text))
+    {
         return Ok(Added::Same);
     }
-    let several = patterns_in(&there).len() > 1;
+    // The list shows the first of a name, so one in any other file counts as well.
+    let others = names_in_other_files(folder, &at).map_err(|error| cannot_reach(&error))?;
+    let elsewhere = others.contains(&name.to_ascii_uppercase());
+    let Some(there) = there.or(elsewhere.then(String::new)) else {
+        return write_new(&at, &text, name).map(|()| Added::Saved(name.to_owned()));
+    };
+    let fixed = elsewhere || !has_only(&there, name);
     match taken {
-        Taken::Replace(expected) if expected == there && !several => {
+        Taken::Replace(expected) if expected == there && !fixed => {
             back_up(folder, name, &at, now)?;
             replace(&at, &text).map_err(|error| cannot_save(&error))?;
             Ok(Added::Saved(name.to_owned()))
         }
-        Taken::Ask | Taken::Replace(_) => Ok(Added::Taken {
-            text: there,
-            several,
-        }),
+        Taken::Ask | Taken::Replace(_) => Ok(Added::Taken { text: there, fixed }),
         Taken::KeepBoth => {
-            let free = free_name(name, |candidate| file_of(folder, candidate).exists());
+            let own: Vec<String> = headers(&there);
+            let free = free_name(name, |candidate| {
+                let wanted = candidate.to_ascii_uppercase();
+                others.contains(&wanted)
+                    || own.contains(&wanted)
+                    || file_of(folder, candidate).exists()
+            });
             let text = with_name(&text, &free);
             write_new(&file_of(folder, &free), &text, &free).map(|()| Added::Saved(free))
         }
     }
+}
+
+/// The names in a file's headers, in capitals. Also of patterns that cannot be read.
+fn headers(text: &str) -> Vec<String> {
+    text.lines()
+        .filter_map(header_name)
+        .map(str::to_ascii_uppercase)
+        .collect()
+}
+
+/// Whether the file has this pattern and no other, not even one that cannot be read.
+fn has_only(text: &str, name: &str) -> bool {
+    headers(text) == [name.to_ascii_uppercase()]
+}
+
+/// The names of the patterns in the folder's files, but for the file `except`, in capitals.
+fn names_in_other_files(folder: &Path, except: &Path) -> io::Result<HashSet<String>> {
+    let mut names = HashSet::new();
+    let same = |a: &Path| {
+        a.file_name()
+            .zip(except.file_name())
+            .is_some_and(|(a, b)| a.eq_ignore_ascii_case(b))
+    };
+    for entry in fs::read_dir(folder)? {
+        let at = entry?.path();
+        let is_pat = at
+            .extension()
+            .is_some_and(|end| end.eq_ignore_ascii_case("pat"));
+        if is_pat
+            && !same(&at)
+            && let Ok(text) = read_text(&at)
+        {
+            names.extend(headers(&text));
+        }
+    }
+    Ok(names)
 }
 
 fn file_of(folder: &Path, name: &str) -> PathBuf {
@@ -345,30 +393,47 @@ fn cannot_save(error: &io::Error) -> String {
     }
 }
 
+/// Writes beside the place, then moves the whole file there, so nobody ever reads half of it.
 /// Never writes over a file, not even one that somebody else made a moment ago.
 fn write_new(at: &Path, text: &str, name: &str) -> Result<(), String> {
-    let mut file = match OpenOptions::new().write(true).create_new(true).open(at) {
-        Ok(file) => file,
-        Err(error) if error.kind() == ErrorKind::AlreadyExists => {
-            return Err(format!("Somebody just added a {name}. Try again."));
-        }
-        Err(error) => return Err(cannot_save(&error)),
-    };
-    let done = file
-        .write_all(text.as_bytes())
-        .and_then(|()| file.sync_all());
-    drop(file);
+    let beside = beside(at);
+    let done = write_through(&beside, text).and_then(|()| move_new(&beside, at));
     done.map_err(|error| {
-        // This call made the file, and half of it is no use to anybody.
-        let _ = fs::remove_file(at);
-        cannot_save(&error)
+        let _ = fs::remove_file(&beside);
+        if error.kind() == ErrorKind::AlreadyExists {
+            format!("Somebody just added a {name}. Try again.")
+        } else {
+            cannot_save(&error)
+        }
     })
 }
 
+/// Not a `.pat`, so nobody takes it for a pattern.
+fn beside(at: &Path) -> PathBuf {
+    at.with_extension(format!("{}.tmp", std::process::id()))
+}
+
+fn write_through(at: &Path, text: &str) -> io::Result<()> {
+    let mut file = fs::File::create(at)?;
+    file.write_all(text.as_bytes())?;
+    file.sync_all()
+}
+
+/// Rust's own rename would write over a file that is there.
+fn move_new(from: &Path, to: &Path) -> io::Result<()> {
+    use std::os::windows::ffi::OsStrExt;
+    let wide = |path: &Path| -> Vec<u16> { path.as_os_str().encode_wide().chain([0]).collect() };
+    // SAFETY: both texts end in a zero and outlive the call.
+    match unsafe { MoveFileExW(wide(from).as_ptr(), wide(to).as_ptr(), MOVE_WRITE_THROUGH) } {
+        0 => Err(io::Error::last_os_error()),
+        _ => Ok(()),
+    }
+}
+
 /// Writes beside the file, then takes its place, so nobody ever reads half of it.
-fn replace(at: &Path, text: &str) -> io::Result<()> {
-    let beside = at.with_extension(format!("{}.tmp", std::process::id()));
-    let done = fs::write(&beside, text).and_then(|()| fs::rename(&beside, at));
+pub fn replace(at: &Path, text: &str) -> io::Result<()> {
+    let beside = beside(at);
+    let done = write_through(&beside, text).and_then(|()| fs::rename(&beside, at));
     if done.is_err() {
         let _ = fs::remove_file(&beside);
     }
@@ -464,7 +529,10 @@ struct Clock {
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn GetLocalTime(now: *mut Clock);
+    fn MoveFileExW(from: *const u16, to: *const u16, flags: u32) -> i32;
 }
+
+const MOVE_WRITE_THROUGH: u32 = 8;
 
 /// The time here, as the plug-in writes it in a backup's name.
 pub fn now() -> String {
@@ -654,7 +722,7 @@ mod tests {
         let taken = |text: &str| {
             Ok(Added::Taken {
                 text: text.into(),
-                several: false,
+                fixed: false,
             })
         };
         assert_eq!(place.add("PLANK", WIDE, Taken::Ask), taken(PLANK));
@@ -707,8 +775,67 @@ mod tests {
         let two = format!("{PLANK}*OTHER\r\n0,0,0,0,1\r\n");
         place.put("PLANK.pat", &two);
         let done = place.add("PLANK", WIDE, Taken::Replace(two.clone()));
-        assert!(matches!(done, Ok(Added::Taken { several: true, .. })));
+        assert!(matches!(done, Ok(Added::Taken { fixed: true, .. })));
         assert_eq!(place.text("PLANK.pat"), two);
+    }
+
+    #[test]
+    fn a_file_with_another_pattern_is_never_replaced() {
+        // The file's name says one thing and its pattern another, or a pattern cannot be read.
+        for there in [
+            "*PLANK-WIDE\r\n0,0,0,0,1\r\n".to_owned(),
+            format!("{PLANK}*BROKEN\r\n0,0,0,\r\n"),
+        ] {
+            let place = Place::new();
+            place.put("PLANK.pat", &there);
+            let done = place.add("PLANK", WIDE, Taken::Replace(there.clone()));
+            assert!(matches!(done, Ok(Added::Taken { fixed: true, .. })));
+            assert_eq!(place.text("PLANK.pat"), there);
+        }
+    }
+
+    #[test]
+    fn a_name_in_any_file_of_the_folder_is_taken() {
+        let place = Place::new();
+        let office = format!("{PLANK}*PLANK-2\r\n0,0,0,0,1\r\n");
+        place.put("office.pat", &office);
+        for taken in [Taken::Ask, Taken::Replace(String::new())] {
+            let done = place.add("PLANK", WIDE, taken);
+            assert!(matches!(done, Ok(Added::Taken { fixed: true, .. })));
+        }
+        assert_eq!(place.files(""), ["office.pat"]);
+        let done = place.add("PLANK", WIDE, Taken::KeepBoth);
+        assert_eq!(done, Ok(Added::Saved("PLANK-3".into())));
+        assert_eq!(place.text("office.pat"), office);
+        assert_eq!(place.files(""), ["PLANK-3.pat", "office.pat"]);
+    }
+
+    #[test]
+    fn a_new_file_never_takes_the_place_of_one_made_meanwhile() {
+        let place = Place::new();
+        place.put("PLANK.pat", PLANK);
+        let done = write_new(&place.0.join("PLANK.pat"), WIDE, "PLANK");
+        assert!(done.is_err_and(|why| why.contains("just added")));
+        assert_eq!(place.text("PLANK.pat"), PLANK);
+        assert_eq!(place.files(""), ["PLANK.pat"]);
+    }
+
+    /// Up to version 0.4.0 the unit was above the header.
+    #[test]
+    fn an_old_file_in_feet_keeps_its_size() {
+        let place = Place::new();
+        let old = format!("{UNIT_COMMENT}304.8\r\n*OLD\r\n0,0,0,0,2\r\n");
+        place.put("OLD.pat", &old);
+        place
+            .add("COPY", &old.replace("OLD", "COPY"), Taken::Ask)
+            .unwrap();
+        assert_eq!(place.text("COPY.pat").matches(UNIT_COMMENT).count(), 1);
+        let shared = read(&place.0, 25.4).unwrap();
+        for at in 0..2 {
+            let step = shared.root.patterns[at].data.def.lines[0].offset.y();
+            assert_eq!(step, 609.6);
+            assert!(shared.sources[at].comments.contains(UNIT_COMMENT));
+        }
     }
 
     #[test]

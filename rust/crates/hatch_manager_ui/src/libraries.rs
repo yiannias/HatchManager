@@ -6,9 +6,12 @@
 use crate::shared::{self, Shared};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::fs;
+use std::io::{self, ErrorKind};
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The built-in library's id.
 pub const BUILT_IN: &str = "built-in";
@@ -45,9 +48,20 @@ impl Default for Libraries {
 }
 
 impl Libraries {
-    /// What [`Self::to_text`] kept. Whatever is wrong in it is left out.
-    pub fn from_text(text: &str) -> Self {
-        let kept: Vec<Place> = serde_json::from_str(text).unwrap_or_default();
+    /// What [`Self::to_text`] kept. Whatever is wrong in it is left out, and then the second
+    /// answer is false.
+    pub fn from_text(text: &str) -> (Self, bool) {
+        let entries: Option<Vec<serde_json::Value>> = serde_json::from_str(text).ok();
+        let mut whole = entries.is_some();
+        let kept: Vec<Place> = entries
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|entry| {
+                let place = serde_json::from_value(entry).ok();
+                whole &= place.is_some();
+                place
+            })
+            .collect();
         let mut all = Self { places: Vec::new() };
         for place in kept {
             let built_in = place.id == BUILT_IN;
@@ -68,10 +82,45 @@ impl Libraries {
         if all.get(BUILT_IN).is_none() {
             all.places.splice(0..0, Self::default().places);
         }
-        all
+        (all, whole)
     }
 
-    pub fn to_text(&self) -> String {
+    /// The list in the file at `at`, or the one everybody starts with when there is no file.
+    pub fn load(at: &Path) -> io::Result<Self> {
+        Ok(Self::load_whole(at)?.0)
+    }
+
+    fn load_whole(at: &Path) -> io::Result<(Self, bool)> {
+        match fs::read_to_string(at) {
+            Ok(text) => Ok(Self::from_text(&text)),
+            Err(error) if error.kind() == ErrorKind::NotFound => Ok((Self::default(), true)),
+            // Not text at all.
+            Err(error) if error.kind() == ErrorKind::InvalidData => Ok((Self::default(), false)),
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Changes the list in the file. Another AutoCAD has a window of its own that may have
+    /// changed it too, so the file is read first. Nothing is kept when `change` refuses.
+    pub fn change(
+        at: &Path,
+        change: impl FnOnce(&mut Self) -> Result<(), String>,
+    ) -> Result<Self, String> {
+        let failed =
+            |error: io::Error| format!("The list of libraries could not be saved. {error}");
+        let (mut all, whole) = Self::load_whole(at).map_err(failed)?;
+        change(&mut all)?;
+        if let Some(folder) = at.parent() {
+            fs::create_dir_all(folder).map_err(failed)?;
+        }
+        if !whole {
+            fs::copy(at, at.with_extension("unread.json")).map_err(failed)?;
+        }
+        shared::replace(at, &all.to_text()).map_err(failed)?;
+        Ok(all)
+    }
+
+    fn to_text(&self) -> String {
         serde_json::to_string(&self.places).unwrap_or_default()
     }
 
@@ -96,7 +145,9 @@ impl Libraries {
             || folder.display().to_string(),
             |name| name.display().to_string(),
         );
-        let id = (1..)
+        // Never one that was used before: an answer for a removed library may still be on its way.
+        let now = SystemTime::now().duration_since(UNIX_EPOCH);
+        let id = (now.map_or(0, |now| now.as_nanos())..)
             .map(|n| format!("folder-{n}"))
             .find(|id| self.get(id).is_none())
             .expect("some number is free");
@@ -123,6 +174,9 @@ impl Libraries {
     }
 
     fn check(&self, folder: &Path, own: Option<&Path>, id: Option<&str>) -> Result<(), String> {
+        if folder.to_str().is_none() {
+            return Err("That folder's path has characters that cannot be kept.".into());
+        }
         if own.is_some_and(|own| same(own, folder)) {
             return Err("That folder is already in the list, as My Patterns.".into());
         }
@@ -195,10 +249,20 @@ impl Libraries {
     }
 }
 
+fn settings_folder() -> Option<PathBuf> {
+    let settings = std::env::var_os("APPDATA").filter(|path| !path.is_empty())?;
+    Some(Path::new(&settings).join("HatchManager"))
+}
+
 /// Where My Patterns are, as `PatternLibrary.cs` has it.
 pub fn own_folder() -> Option<PathBuf> {
-    let settings = std::env::var_os("APPDATA").filter(|path| !path.is_empty())?;
-    Some(Path::new(&settings).join("HatchManager").join("patterns"))
+    Some(settings_folder()?.join("patterns"))
+}
+
+/// Where the list of libraries is kept: in `data_folder`, or with this person's other settings.
+pub fn list_file(data_folder: Option<&Path>) -> Option<PathBuf> {
+    let folder = data_folder.map(Path::to_owned).or_else(settings_folder)?;
+    Some(folder.join("libraries.json"))
 }
 
 fn tidy(name: &str) -> String {
@@ -224,8 +288,8 @@ type Answer = Result<Arc<Shared>, String>;
 
 #[derive(Default)]
 struct Shelf {
-    /// The read on its way. There is never a second one, so a drive that does not answer cannot
-    /// pile them up.
+    /// The read on its way. There is never a second one of the same folder, so a drive that does
+    /// not answer cannot pile them up.
     reading: Option<Asked>,
     /// Another read was asked for since that one began.
     again: bool,
@@ -274,7 +338,7 @@ impl Shelves {
 
     pub fn read(&mut self, id: &str, folder: &Path, mm_per_unit: f64) {
         let shelf = self.shelves.entry(id.to_owned()).or_default();
-        if shelf.reading.is_some() {
+        if shelf.reading.as_ref().is_some_and(|(at, _)| at == folder) {
             shelf.again = true;
             return;
         }
@@ -338,7 +402,6 @@ impl Shelves {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs;
     use std::time::Duration;
 
     fn names(libraries: &Libraries) -> Vec<&str> {
@@ -423,13 +486,71 @@ mod tests {
         let (mut all, ids) = with(&[r"\\server\cad\Hatches", r"C:\b"]);
         all.rename(&ids[0], "Office").unwrap();
         all.move_to(BUILT_IN, 1);
-        assert_eq!(Libraries::from_text(&all.to_text()), all);
-        for broken in ["", "nonsense", "[]", r#"[{"id":"built-in"}]"#] {
-            assert_eq!(Libraries::from_text(broken), Libraries::default());
+        assert_eq!(Libraries::from_text(&all.to_text()), (all, true));
+        for (text, whole) in [
+            ("", false),
+            ("nonsense", false),
+            ("[]", true),
+            (r#"[{"id":"built-in"}]"#, false),
+        ] {
+            assert_eq!(Libraries::from_text(text), (Libraries::default(), whole));
         }
+        let one_bad = r#"[{"id":5},{"id":"x","name":"a","folder":"C:\\a"}]"#;
+        let (all, whole) = Libraries::from_text(one_bad);
+        assert_eq!((names(&all), whole), (vec!["Library", "a"], false));
         let odd = r#"[{"id":"x","name":"Library","folder":"C:\\a"},{"id":"x","name":"b","folder":"C:\\b"},
             {"id":"y","name":"c","folder":"C:\\A"},{"id":"z","name":"d","folder":null}]"#;
-        assert_eq!(names(&Libraries::from_text(odd)), ["Library", "Library 2"]);
+        assert_eq!(
+            names(&Libraries::from_text(odd).0),
+            ["Library", "Library 2"]
+        );
+    }
+
+    #[test]
+    fn two_windows_change_one_list() {
+        let place = std::env::temp_dir().join(format!("hatch-list-{}", std::process::id()));
+        let at = place.join("new").join("libraries.json");
+        let add = |folder: &'static str| {
+            Libraries::change(&at, |all| all.add(folder.into(), None).map(drop))
+        };
+        // Neither knows of the other's, and neither loses it.
+        assert_eq!(names(&add(r"C:\one").unwrap()), ["Library", "one"]);
+        assert_eq!(names(&add(r"C:\two").unwrap()), ["Library", "one", "two"]);
+        assert!(add(r"C:\one").is_err());
+        assert_eq!(names(&Libraries::load(&at).unwrap()).len(), 3);
+        // What cannot be read is put aside before the file is written again.
+        fs::write(&at, "half of a li").unwrap();
+        assert_eq!(names(&add(r"C:\one").unwrap()), ["Library", "one"]);
+        let aside = at.with_extension("unread.json");
+        assert_eq!(fs::read_to_string(aside).unwrap(), "half of a li");
+        fs::remove_dir_all(&place).unwrap();
+    }
+
+    /// The first folder never answers here, as a drive that is gone may not for a long time.
+    #[test]
+    fn another_folder_does_not_wait_for_the_first() {
+        let place = std::env::temp_dir().join(format!("hatch-other-{}", std::process::id()));
+        fs::create_dir_all(&place).unwrap();
+        let (mut all, ids) = with(&[r"C:\slow"]);
+        let (tell, woken) = channel();
+        let mut shelves = Shelves::new(move || tell.send(()).unwrap_or_default());
+        let asked = (PathBuf::from(r"C:\slow"), 1.0);
+        let shelf = Shelf {
+            reading: Some(asked.clone()),
+            ..Default::default()
+        };
+        shelves.shelves.insert(ids[0].clone(), shelf);
+        all.change_folder(&ids[0], place.clone(), None).unwrap();
+        shelves.read_all(&all, 1.0);
+        settle(&mut shelves, &all, 1.0, &woken);
+        let contents = shelves.contents(&all.places()[1], 1.0);
+        assert!(matches!(contents, Contents::Read(_)));
+        // The late answer changes nothing.
+        let late = (ids[0].clone(), asked, Err("late".to_owned()));
+        shelves.done.send(late).unwrap();
+        assert!(!shelves.take_answers(&all, 1.0));
+        assert_eq!(shelves.contents(&all.places()[1], 1.0), contents);
+        fs::remove_dir_all(&place).unwrap();
     }
 
     /// Waits for the reads that are on their way.

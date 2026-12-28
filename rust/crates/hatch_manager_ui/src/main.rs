@@ -58,7 +58,7 @@ use spatial_hatch_kit::ui::{
     HatchEditorRequest, HatchEvent, ListHeading, MenuRequest, reply_to_pattern_menu,
 };
 use std::cell::RefCell;
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
@@ -364,8 +364,7 @@ fn copy_failure(result: Result<Response, String>) -> Option<String> {
     }
 }
 
-/// Where the list of libraries is kept between runs.
-const LIBRARIES_KEY: &str = "libraries";
+const LIBRARY_CHANGED: &str = "The library was changed or removed meanwhile.";
 
 /// A folder to pick for the list of libraries.
 #[derive(Debug, Clone, PartialEq)]
@@ -391,8 +390,8 @@ struct TakenName {
     copy: ToLibrary,
     /// The text of the file that is there.
     there: String,
-    /// That file has other patterns too.
-    several: bool,
+    /// It cannot be replaced; see [`Added::Taken`].
+    fixed: bool,
 }
 
 /// What was done on a thread of its own, because a folder can be slow.
@@ -497,19 +496,20 @@ struct HatchManagerApp {
     shipped_replies: Receiver<Shipped>,
     /// The library that ships with HatchManager, or what to say in its place.
     shipped: Result<Arc<LibraryFolder>, String>,
-    /// The libraries in the list, kept between runs by `save`.
+    /// The libraries in the list.
     libraries: Libraries,
+    /// Where that list is kept. A test may have none.
+    libraries_file: Option<PathBuf>,
     /// What is in the added ones.
     shelves: Shelves,
     /// The drawing unit they were read for: the last drawing's, when none is open.
     library_mm: Option<f64>,
     /// All of them as the list shows them.
     shown_libraries: Arc<Vec<Library>>,
-    /// The list of libraries has changed, and is to be kept at once.
-    keep: bool,
     /// A folder to pick before the next frame.
     pick: Option<Pick>,
-    taken_name: Option<TakenName>,
+    /// The first is the one to ask about.
+    taken_names: VecDeque<TakenName>,
     done: Sender<Done>,
     done_replies: Receiver<Done>,
     /// What could not be read of it. Waits for a drawing, since opening one clears the notice.
@@ -613,7 +613,7 @@ impl HatchManagerApp {
         owner_hwnd: Option<isize>,
         presses: PressLog,
         library_folder: Option<PathBuf>,
-        libraries: Libraries,
+        libraries_file: Option<PathBuf>,
     ) -> Self {
         accept_slow_clicks(ctx);
         // Pictures first, as in the drawing's section.
@@ -637,8 +637,8 @@ impl HatchManagerApp {
             ask_and_wait: ask_and_wait(RENAME_WAIT),
         };
         let mut app = Self::linked(ctx, links, owner_hwnd, presses);
-        app.libraries = libraries;
-        app.show_libraries();
+        app.libraries_file = libraries_file;
+        app.load_libraries(ctx);
         app
     }
 
@@ -676,12 +676,12 @@ impl HatchManagerApp {
             shipped_replies: shipped,
             shipped: Err("Reading the library...".to_owned()),
             libraries: Libraries::default(),
+            libraries_file: None,
             shelves: Shelves::new(move || wake.request_repaint()),
             library_mm: None,
             shown_libraries: Default::default(),
-            keep: false,
             pick: None,
-            taken_name: None,
+            taken_names: Default::default(),
             done,
             done_replies,
             shipped_notice: None,
@@ -773,7 +773,8 @@ impl HatchManagerApp {
         let in_use = ctx.input(|input| input.focused);
         let came_back = !std::mem::replace(&mut self.in_use, in_use) && in_use;
         if came_back {
-            // Others may have added patterns meanwhile.
+            // Others may have added patterns meanwhile, or another AutoCAD's window a library.
+            self.load_libraries(ctx);
             self.read_libraries();
         }
         if came_back && !self.looking_again {
@@ -1053,14 +1054,43 @@ impl HatchManagerApp {
         }
     }
 
-    /// Something in the list of libraries was changed, or was refused.
-    fn on_libraries_changed(&mut self, ctx: &egui::Context, result: Result<(), String>) {
-        match result {
-            Ok(()) => {
-                self.keep = true;
-                self.show_libraries();
+    /// Takes the list of libraries as it is kept.
+    fn load_libraries(&mut self, ctx: &egui::Context) {
+        if let Some(file) = &self.libraries_file {
+            match Libraries::load(file) {
+                Ok(libraries) => self.libraries = libraries,
+                Err(error) => {
+                    let notice = format!("The list of libraries could not be read. {error}");
+                    set_list_notice(ctx, Err(notice));
+                }
             }
-            Err(why) => set_list_notice(ctx, Err(why)),
+        }
+        self.show_libraries();
+    }
+
+    /// Changes the list of libraries and keeps it, or says why not. True when it was changed.
+    fn change_libraries(
+        &mut self,
+        ctx: &egui::Context,
+        change: impl FnOnce(&mut Libraries) -> Result<(), String>,
+    ) -> bool {
+        let result = match &self.libraries_file {
+            Some(file) => Libraries::change(file, change),
+            None => {
+                let mut libraries = self.libraries.clone();
+                change(&mut libraries).map(|()| libraries)
+            }
+        };
+        match result {
+            Ok(libraries) => {
+                self.libraries = libraries;
+                self.show_libraries();
+                true
+            }
+            Err(why) => {
+                set_list_notice(ctx, Err(why));
+                false
+            }
         }
     }
 
@@ -1121,12 +1151,10 @@ impl HatchManagerApp {
 
     fn on_picked(&mut self, ctx: &egui::Context, pick: Pick, folder: PathBuf) {
         let own = own_folder();
-        let result = match pick {
-            Pick::Add => self.libraries.add(folder, own.as_deref()).map(drop),
-            Pick::Change(id) => self.libraries.change_folder(&id, folder, own.as_deref()),
-        };
-        let changed = result.is_ok();
-        self.on_libraries_changed(ctx, result);
+        let changed = self.change_libraries(ctx, |all| match pick {
+            Pick::Add => all.add(folder, own.as_deref()).map(drop),
+            Pick::Change(id) => all.change_folder(&id, folder, own.as_deref()),
+        });
         if changed {
             self.read_libraries();
         }
@@ -1189,14 +1217,15 @@ impl HatchManagerApp {
                 })
             }
             Ok(Added::Same) => Ok(format!("The same {name} is in {library} already.")),
-            Ok(Added::Taken { text, several }) => {
-                self.taken_name = Some(TakenName {
+            Ok(Added::Taken { text, fixed }) if place.is_some() => {
+                self.taken_names.push_back(TakenName {
                     copy,
                     there: text,
-                    several,
+                    fixed,
                 });
                 return;
             }
+            Ok(Added::Taken { .. }) => Err(format!("{name} was not copied. {LIBRARY_CHANGED}")),
             Err(why) => Err(format!("{name} was not copied to {library}. {why}")),
         };
         set_list_notice(ctx, notice);
@@ -1204,22 +1233,25 @@ impl HatchManagerApp {
 
     /// The question about a name that is taken in a library.
     fn ask_about_taken_name(&mut self, ctx: &egui::Context) {
-        let Some(TakenName { copy, several, .. }) = &self.taken_name else {
+        let Some(TakenName { copy, fixed, .. }) = self.taken_names.front() else {
             return;
         };
-        let library = self
-            .libraries
-            .get(&copy.library)
-            .map_or("That folder", |place| place.name.as_str());
-        let question = format!("{library} already has another '{}'.", copy.name);
-        let choices = if *several {
-            "Its file has other patterns too, so it cannot be replaced. Keep both?"
+        let place = self.libraries.get(&copy.library);
+        let Some(place) = place.filter(|place| place.folder.as_ref() == Some(&copy.folder)) else {
+            let notice = format!("{} was not copied. {LIBRARY_CHANGED}", copy.name);
+            set_list_notice(ctx, Err(notice));
+            self.taken_names.pop_front();
+            return;
+        };
+        let question = format!("{} already has another '{}'.", place.name, copy.name);
+        let choices = if *fixed {
+            "It cannot be replaced from here, because of the other patterns in its file. Keep both?"
         } else {
             "Replace it, or keep both? If you replace it, the old one is kept in the backups folder there."
         };
         // Some(None) is Cancel.
         let mut answer = None;
-        let replace = !*several;
+        let replace = !*fixed;
         let shown = egui::Modal::new(egui::Id::unique("taken_in_library")).show(ctx, |ui| {
             ui.set_max_width(360.0);
             ui.heading("Name already taken");
@@ -1245,7 +1277,7 @@ impl HatchManagerApp {
             return;
         };
         if let (Some(TakenName { copy, there, .. }), Some(replace)) =
-            (self.taken_name.take(), answer)
+            (self.taken_names.pop_front(), answer)
         {
             let taken = if replace {
                 Taken::Replace(there)
@@ -2159,16 +2191,19 @@ impl HatchManagerApp {
             }
             HatchEvent::HeadingMenu { heading, id } => self.on_heading_menu(ctx, &heading, id),
             HatchEvent::RenameLibrary { library, name } => {
-                let result = self.libraries.rename(&library, &name);
-                self.on_libraries_changed(ctx, result);
+                self.change_libraries(ctx, |all| all.rename(&library, &name));
             }
             HatchEvent::RemoveLibrary { library } => {
-                self.libraries.remove(&library);
-                self.on_libraries_changed(ctx, Ok(()));
+                self.change_libraries(ctx, |all| {
+                    all.remove(&library);
+                    Ok(())
+                });
             }
             HatchEvent::MoveLibrary { library, index } => {
-                self.libraries.move_to(&library, index);
-                self.on_libraries_changed(ctx, Ok(()));
+                self.change_libraries(ctx, |all| {
+                    all.move_to(&library, index);
+                    Ok(())
+                });
             }
             HatchEvent::Look { name } => self.on_look(&name),
             HatchEvent::ExportDwg { .. } => finish_export(ctx, Err(EXPORT_NOTICE.to_owned())),
@@ -2273,7 +2308,6 @@ impl eframe::App for HatchManagerApp {
             HATCH_ANGLES_KEY,
             hatch_angles_word(self.hatch_angles).to_owned(),
         );
-        storage.set_string(LIBRARIES_KEY, self.libraries.to_text());
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
@@ -2287,13 +2321,6 @@ impl eframe::App for HatchManagerApp {
         self.attach_to_owner_if_requested(frame, &ctx);
         self.show_menu(&ctx, frame);
         self.pick_folder(&ctx, frame);
-        // At once: this program ends without a word when AutoCAD does.
-        if std::mem::take(&mut self.keep)
-            && let Some(storage) = frame.storage_mut()
-        {
-            self.save(storage);
-            storage.flush();
-        }
         if ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::F1)) {
             self.help.open();
         }
@@ -2365,7 +2392,7 @@ impl HatchManagerApp {
             self.on_event(&ctx, event);
         }
         self.ask_about_taken_name(&ctx);
-        if self.menu.borrow().is_some() || self.keep {
+        if self.menu.borrow().is_some() {
             ctx.request_repaint();
         }
     }
@@ -2454,6 +2481,7 @@ fn main() -> eframe::Result<()> {
         exit_with_owner(owner);
     }
     let presses = PressLog::new(data_folder.as_deref());
+    let libraries_file = libraries::list_file(data_folder.as_deref());
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 760.0 + chrome::HEIGHT])
@@ -2474,13 +2502,12 @@ fn main() -> eframe::Result<()> {
             if let Some(mode) = kept_hatch_angles(cc.storage) {
                 set_hatch_angles_mode(&cc.egui_ctx, mode);
             }
-            let kept = cc.storage.and_then(|s| s.get_string(LIBRARIES_KEY));
             Ok(Box::new(HatchManagerApp::new(
                 &cc.egui_ctx,
                 owner_hwnd,
                 presses,
                 library_folder,
-                Libraries::from_text(&kept.unwrap_or_default()),
+                libraries_file,
             )))
         }),
     )
@@ -3068,12 +3095,12 @@ mod tests {
         ] {
             folder.write("PLANK.pat", THEIRS);
             copy(&mut rig);
-            wait(&mut rig, |rig| rig.app.taken_name.is_some());
+            wait(&mut rig, |rig| !rig.app.taken_names.is_empty());
             for _ in 0..2 {
                 rig.frame(vec![]);
             }
             rig.click(button);
-            assert!(rig.app.taken_name.is_none(), "{button}");
+            assert!(rig.app.taken_names.is_empty(), "{button}");
             if button != "Cancel" {
                 wait(&mut rig, |rig| {
                     notice_in(&rig.frame(vec![]), "PLANK is now in")
@@ -3090,13 +3117,13 @@ mod tests {
         // Somebody else changes the file while the question is open: it is asked again.
         folder.write("PLANK.pat", THEIRS);
         copy(&mut rig);
-        wait(&mut rig, |rig| rig.app.taken_name.is_some());
+        wait(&mut rig, |rig| !rig.app.taken_names.is_empty());
         folder.write("PLANK.pat", "*PLANK\n0,0,0,0,12\n");
         for _ in 0..2 {
             rig.frame(vec![]);
         }
         rig.click("Replace");
-        wait(&mut rig, |rig| rig.app.taken_name.is_some());
+        wait(&mut rig, |rig| !rig.app.taken_names.is_empty());
         assert!(folder.read("PLANK.pat").contains("12"));
     }
 
@@ -3112,15 +3139,16 @@ mod tests {
         };
         menu(&mut rig, BUILT_IN, ADD_LIBRARY);
         assert_eq!(rig.app.pick.take(), Some(Pick::Add));
+        let kept = TestFolder::new("headings-kept");
+        let file = kept.0.join("libraries.json");
+        rig.app.libraries_file = Some(file.clone());
         let library = add_library(&mut rig, &folder);
         menu(&mut rig, &library, CHANGE_FOLDER);
         assert_eq!(rig.app.pick.take(), Some(Pick::Change(library.clone())));
 
-        assert!(std::mem::take(&mut rig.app.keep), "kept at once");
         let (id, name) = (library.clone(), "My Patterns".to_owned());
         rig.app
             .on_event(&ctx, HatchEvent::RenameLibrary { library: id, name });
-        assert!(!rig.app.keep);
         assert!(notice_in(&rig.frame(vec![]), "There is already a"));
         let (id, name) = (library.clone(), "Office".to_owned());
         rig.app
@@ -3141,10 +3169,12 @@ mod tests {
         // Another drawing, and the drawing's own list, leave them as they are.
         rig.app.reset_drawing_state(&ctx);
         assert_eq!(headings(&rig), ["Office", "Library"]);
-        let mut kept = Kept::default();
-        eframe::App::save(&mut rig.app, &mut kept);
-        let again = Libraries::from_text(&kept.0[LIBRARIES_KEY]);
-        assert_eq!(again, rig.app.libraries);
+        assert_eq!(Libraries::load(&file).unwrap(), rig.app.libraries);
+        // Another AutoCAD's window changes the list, and this one takes it when it is used again.
+        Libraries::change(&file, |all| all.rename(&library, "Shared")).unwrap();
+        rig.app.in_use = false;
+        rig.frame(vec![egui::Event::WindowFocused(true)]);
+        assert_eq!(headings(&rig), ["Shared", "Library"]);
 
         // The folder goes away, and comes back.
         let away = folder.0.with_extension("away");

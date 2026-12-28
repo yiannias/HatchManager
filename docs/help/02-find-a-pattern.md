@@ -29,7 +29,7 @@ The two small buttons above the list switch between **List** (names only) and **
 2. Click a pattern. You see its size, its scale, and any notes. Drag to move the picture, and turn the wheel to zoom.
 3. Click **Save to My Patterns**.
 
-A copy from **Library** has `-copy` after its name. A copy from a library you added keeps its name, if you do not have that name yet. The copy opens for editing when it can. Some patterns are too complex to edit here. Their copies still work for hatching.
+A copy from **Library** has `-copy` after its name. A copy from a library you added keeps its name if the name is free. If you, the open drawing, or AutoCAD already have a pattern with that name, the copy gets a number. The copy opens for editing when it can. Some patterns are too complex to edit here. Their copies still work for hatching.
 
 ## Adding Your Own Libraries
 
@@ -54,6 +54,8 @@ Right-click one of your saved patterns, and copy it to a library you added. If t
 
 - **Replace**: yours takes its place. The old one is kept in a folder called `backups` there.
 - **Keep Both**: yours gets a number after its name.
+
+If the other pattern is in a file with more patterns, **Replace** is not offered.
 
 Changing your own pattern later does not change the copy in the library.
 
