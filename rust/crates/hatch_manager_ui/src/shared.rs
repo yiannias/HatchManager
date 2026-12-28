@@ -120,7 +120,11 @@ fn read_folder(
             Err(_) => shared.unread += 1,
         }
     }
-    entries.sort_by_key(|(name, ..)| name.to_ascii_lowercase());
+    // Without the file's ending, so that OAK comes before OAK-2.
+    entries.sort_by_cached_key(|(name, _, at)| {
+        let stem = at.file_stem().unwrap_or(name).to_ascii_lowercase();
+        (stem, name.to_ascii_lowercase())
+    });
     for (name, kind, at) in entries {
         if shared.cut {
             break;
@@ -715,6 +719,22 @@ mod tests {
         assert_eq!(place.add("PLANK", PLANK, Taken::Ask), Ok(Added::Same));
         assert_eq!(place.files(""), ["PLANK.pat"]);
         assert!(place.add("../OUT", PLANK, Taken::Ask).is_err());
+    }
+
+    #[test]
+    fn a_second_one_is_listed_after_the_first() {
+        let place = Place::new();
+        for (taken, text) in [(Taken::Ask, PLANK), (Taken::KeepBoth, WIDE)] {
+            add_to(&place.0, "PLANK", text, 25.4, taken, "now").unwrap();
+        }
+        let shared = read(&place.0, 25.4).unwrap();
+        let names: Vec<_> = shared
+            .root
+            .patterns
+            .iter()
+            .map(|p| p.data.name.as_str())
+            .collect();
+        assert_eq!(names, ["PLANK", "PLANK-2"]);
     }
 
     #[test]

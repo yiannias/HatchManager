@@ -2,7 +2,7 @@
 
 AutoCAD plug-in for hatch patterns. Type `HATCHMANAGER` (or use the ribbon button or menu item) to open a window that lists the hatch patterns in the active drawing with their counts. Edit a custom pattern in the shared hatch editor and Apply it to every hatch that uses it. The window also shows the hatch library that ships with it, 272 patterns in folders. Save a copy of one to change it.
 
-Status: version 0.5.5 was checked in AutoCAD 2027.
+Status: version 0.6.0 was checked in AutoCAD 2027.
 
 ## Supported AutoCAD versions
 
