@@ -12,7 +12,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 
 /// The built-in library's id.
 pub const BUILT_IN: &str = "built-in";
-const BUILT_IN_NAME: &str = "Library";
+pub const BUILT_IN_NAME: &str = "Library";
 /// Headings that are not libraries.
 const OTHER_HEADINGS: [&str; 2] = ["My Patterns", "This Drawing"];
 const MAX_NAME: usize = 40;
@@ -193,6 +193,12 @@ impl Libraries {
             .find(|name| !self.is_taken(name, id))
             .expect("some number is free")
     }
+}
+
+/// Where My Patterns are, as `PatternLibrary.cs` has it.
+pub fn own_folder() -> Option<PathBuf> {
+    let settings = std::env::var_os("APPDATA").filter(|path| !path.is_empty())?;
+    Some(Path::new(&settings).join("HatchManager").join("patterns"))
 }
 
 fn tidy(name: &str) -> String {

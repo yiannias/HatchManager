@@ -9,4 +9,4 @@ description = "Named-pipe protocol between HatchManager's Rust window and its Au
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-spatial-hatch-kit = { git = "https://github.com/yiannias/SpatialHatchKit", rev = "a2d1a94885012b346464448f6bc124474b59aa2d" }
+spatial-hatch-kit = { git = "https://github.com/yiannias/SpatialHatchKit", rev = "ad08416421f172aca6d2b9b71151a3f32d3e7986" }

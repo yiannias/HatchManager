@@ -27,11 +27,12 @@ mod tile_text;
 
 use crate::presses::PressLog;
 use acad_bridge::{FeedHandle, FeedMessage, FeedPoll, PipeClient};
-use catalog::{DrawingCatalog, PreparedDef, prepare_definition};
+use catalog::{DrawingCatalog, Library, PreparedDef, prepare_definition};
 use hatch_manager_protocol::{
-    DrawingInfo, DrawingUnit, FeedEvent, RawSample, Refused, Request, Response,
+    DrawingInfo, DrawingUnit, FeedEvent, ImportItem, RawSample, Refused, Request, Response,
 };
-use host::{EXPORT_NOTICE, HmHost, tile_unit};
+use host::{ADD_LIBRARY, CHANGE_FOLDER, EXPORT_NOTICE, HmHost, OPEN_FOLDER, tile_unit};
+use libraries::{BUILT_IN, BUILT_IN_NAME, Contents, Libraries, Shelves, own_folder};
 use library::{
     ImportReport, LibraryReader, SavedPattern, SavedTile, plan_copy, plan_import, sample_of,
 };
@@ -41,6 +42,7 @@ use session::{
     LibraryGuard, ListRetry, NAME_RULE_NOTICE, NO_DRAWING_NOTICE, Pipe, apply_outcome,
     apply_request, delete_notice, is_autocad_name, pat_text_for_tile, unsupported_notice,
 };
+use shared::{Added, Taken};
 use spatial_hatch_kit::model::catalog::{
     FillPatternDefData, ImportChoice, LibraryFolder, PatternCatalog,
 };
@@ -52,10 +54,12 @@ use spatial_hatch_kit::ui::editor::{
 };
 use spatial_hatch_kit::ui::library as library_view;
 use spatial_hatch_kit::ui::list::looking_at;
-use spatial_hatch_kit::ui::{HatchEditorRequest, HatchEvent, MenuRequest, reply_to_pattern_menu};
+use spatial_hatch_kit::ui::{
+    HatchEditorRequest, HatchEvent, ListHeading, MenuRequest, reply_to_pattern_menu,
+};
 use std::cell::RefCell;
 use std::collections::HashSet;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -137,28 +141,28 @@ enum Ticket {
 enum Original {
     /// One of the drawing's patterns, by name.
     Drawing(String),
-    /// One in the library that ships with HatchManager, by its folder and name.
-    Library(Vec<String>, String),
+    /// One in a library, by the library's id, the folder in it, and the name.
+    Library(String, Vec<String>, String),
 }
 
 impl Original {
     /// What the window is showing in place of the editor.
     fn looked_at(ctx: &egui::Context) -> Option<Self> {
-        library_view::looking_at(ctx)
-            .map(|(folder, name)| Self::Library(folder, name))
+        library_view::looking_at_in(ctx)
+            .map(|(library, folder, name)| Self::Library(library, folder, name))
             .or_else(|| looking_at(ctx).map(Self::Drawing))
     }
 
     fn name(&self) -> &str {
         match self {
-            Self::Drawing(name) | Self::Library(_, name) => name,
+            Self::Drawing(name) | Self::Library(_, _, name) => name,
         }
     }
 
     fn is(&self, other: &Self) -> bool {
         let same_place = match (self, other) {
             (Self::Drawing(_), Self::Drawing(_)) => true,
-            (Self::Library(a, _), Self::Library(b, _)) => a == b,
+            (Self::Library(a, x, _), Self::Library(b, y, _)) => (a, x) == (b, y),
             _ => false,
         };
         same_place && key(self.name()) == key(other.name())
@@ -360,6 +364,74 @@ fn copy_failure(result: Result<Response, String>) -> Option<String> {
     }
 }
 
+/// Where the list of libraries is kept between runs.
+const LIBRARIES_KEY: &str = "libraries";
+
+/// A folder to pick for the list of libraries.
+#[derive(Debug, Clone, PartialEq)]
+enum Pick {
+    Add,
+    /// For the library with this id.
+    Change(String),
+}
+
+/// A saved pattern on its way into a library's folder.
+#[derive(Debug, Clone)]
+struct ToLibrary {
+    library: String,
+    folder: PathBuf,
+    name: String,
+    /// The saved pattern's own file.
+    text: String,
+    mm_per_unit: f64,
+}
+
+/// A name that is taken in a library's folder, for the person to decide on.
+struct TakenName {
+    copy: ToLibrary,
+    /// The text of the file that is there.
+    there: String,
+    /// That file has other patterns too.
+    several: bool,
+}
+
+/// What was done on a thread of its own, because a folder can be slow.
+enum Done {
+    /// A folder that could not be opened, and why.
+    NotOpened(String),
+    Added(ToLibrary, Result<Added, String>),
+}
+
+/// A button as in the kit's own questions.
+fn answer_button(ui: &mut egui::Ui, text: &str, first: bool) -> bool {
+    let fill = if first {
+        egui::Color32::from_rgb(0x55, 0x7E, 0xAF)
+    } else {
+        egui::Color32::from_rgb(0x82, 0x82, 0x82)
+    };
+    let button = egui::Button::new(egui::RichText::new(text).color(egui::Color32::WHITE))
+        .fill(fill)
+        .stroke(egui::Stroke::NONE)
+        .corner_radius(11)
+        .min_size(egui::vec2(110.0, 30.0));
+    ui.add(button).clicked()
+}
+
+/// Shows a folder in File Explorer.
+fn open_in_explorer(folder: &Path) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    // Explorer opens another folder, without a word, when it cannot find this one.
+    if !folder.is_dir() {
+        return Err(format!("Cannot reach {}.", folder.display()));
+    }
+    // In quotes always: Explorer takes a comma for the end of the path. No path has a quote in it.
+    std::process::Command::new("explorer.exe")
+        .raw_arg(format!("\"{}\"", folder.display()))
+        .spawn()
+        .map(drop)
+        .map_err(|error| format!("The folder could not be opened. {error}"))
+}
+
 /// Where the Hatch Angles choice is kept between runs.
 const HATCH_ANGLES_KEY: &str = "hatch_angles";
 
@@ -423,8 +495,23 @@ struct HatchManagerApp {
     /// A right-click menu to show before the next frame.
     menu: RefCell<Option<MenuRequest>>,
     shipped_replies: Receiver<Shipped>,
-    /// The library that ships with HatchManager.
-    shipped: Arc<Vec<LibraryFolder>>,
+    /// The library that ships with HatchManager, or what to say in its place.
+    shipped: Result<Arc<LibraryFolder>, String>,
+    /// The libraries in the list, kept between runs by `save`.
+    libraries: Libraries,
+    /// What is in the added ones.
+    shelves: Shelves,
+    /// The drawing unit they were read for: the last drawing's, when none is open.
+    library_mm: Option<f64>,
+    /// All of them as the list shows them.
+    shown_libraries: Arc<Vec<Library>>,
+    /// The list of libraries has changed, and is to be kept at once.
+    keep: bool,
+    /// A folder to pick before the next frame.
+    pick: Option<Pick>,
+    taken_name: Option<TakenName>,
+    done: Sender<Done>,
+    done_replies: Receiver<Done>,
     /// What could not be read of it. Waits for a drawing, since opening one clears the notice.
     shipped_notice: Option<String>,
     /// Every pattern in the library, as last read.
@@ -526,6 +613,7 @@ impl HatchManagerApp {
         owner_hwnd: Option<isize>,
         presses: PressLog,
         library_folder: Option<PathBuf>,
+        libraries: Libraries,
     ) -> Self {
         accept_slow_clicks(ctx);
         // Pictures first, as in the drawing's section.
@@ -548,7 +636,10 @@ impl HatchManagerApp {
             shipped: read_shipped(ctx.clone(), library_folder),
             ask_and_wait: ask_and_wait(RENAME_WAIT),
         };
-        Self::linked(ctx, links, owner_hwnd, presses)
+        let mut app = Self::linked(ctx, links, owner_hwnd, presses);
+        app.libraries = libraries;
+        app.show_libraries();
+        app
     }
 
     /// The window on the given links to AutoCAD's side.
@@ -570,6 +661,8 @@ impl HatchManagerApp {
             shipped,
             ask_and_wait,
         } = links;
+        let (done, done_replies) = channel();
+        let wake = ctx.clone();
         let mut app = Self {
             hatch_angles: hatch_angles_mode(ctx),
             jobs,
@@ -581,7 +674,16 @@ impl HatchManagerApp {
             renamed_text: Default::default(),
             menu: Default::default(),
             shipped_replies: shipped,
-            shipped: Default::default(),
+            shipped: Err("Reading the library...".to_owned()),
+            libraries: Libraries::default(),
+            shelves: Shelves::new(move || wake.request_repaint()),
+            library_mm: None,
+            shown_libraries: Default::default(),
+            keep: false,
+            pick: None,
+            taken_name: None,
+            done,
+            done_replies,
             shipped_notice: None,
             saved: Vec::new(),
             import: None,
@@ -616,6 +718,7 @@ impl HatchManagerApp {
             help: Default::default(),
             chrome: Default::default(),
         };
+        app.show_libraries();
         app.refresh_active();
         app
     }
@@ -668,7 +771,12 @@ impl HatchManagerApp {
     /// AutoCAD: hatches may have been drawn or erased there, and AutoCAD does not say so.
     fn look_again(&mut self, ctx: &egui::Context) {
         let in_use = ctx.input(|input| input.focused);
-        if !std::mem::replace(&mut self.in_use, in_use) && in_use && !self.looking_again {
+        let came_back = !std::mem::replace(&mut self.in_use, in_use) && in_use;
+        if came_back {
+            // Others may have added patterns meanwhile.
+            self.read_libraries();
+        }
+        if came_back && !self.looking_again {
             self.refresh_active();
             if let Some(drawing) = &self.drawing {
                 let drawing_id = drawing.drawing_id.clone();
@@ -790,7 +898,7 @@ impl HatchManagerApp {
     /// in millimetres, and goes to My Patterns, which every drawing has. True when there is some.
     fn reset_drawing_state(&mut self, ctx: &egui::Context) -> bool {
         self.catalog = DrawingCatalog::default();
-        self.catalog.set_shipped(&self.shipped);
+        self.catalog.set_libraries(&self.shown_libraries);
         self.loaded.clear();
         self.flights.reset();
         self.list_retry.reset();
@@ -841,6 +949,7 @@ impl HatchManagerApp {
         // The library's sizes follow the drawing's unit.
         self.saved.clear();
         self.request_library();
+        self.size_libraries();
         self.request_listing(drawing_id, true);
     }
 
@@ -852,20 +961,300 @@ impl HatchManagerApp {
     /// The library that ships with HatchManager arrives once, soon after the window opens.
     fn drain_shipped(&mut self, ctx: &egui::Context) {
         if let Ok(read) = self.shipped_replies.try_recv() {
-            self.shipped_notice = match read {
-                Ok((library, missing)) => {
-                    self.shipped = Arc::new(library);
-                    self.catalog.set_shipped(&self.shipped);
-                    missing_notice(&missing)
+            (self.shipped, self.shipped_notice) = match read {
+                // A build that was never installed.
+                Ok((folders, _)) if folders.is_empty() => {
+                    (Err("The library is not installed.".to_owned()), None)
                 }
-                Err(error) => Some(format!("The hatch library could not be read. {error}")),
+                Ok((folders, missing)) => {
+                    let root = LibraryFolder {
+                        name: BUILT_IN_NAME.to_owned(),
+                        folders,
+                        patterns: vec![],
+                    };
+                    (Ok(Arc::new(root)), missing_notice(&missing))
+                }
+                Err(error) => (
+                    Err("The library could not be read.".to_owned()),
+                    Some(format!("The hatch library could not be read. {error}")),
+                ),
             };
+            self.show_libraries();
         }
         if self.drawing.is_some() {
             if let Some(notice) = self.shipped_notice.take() {
                 set_list_notice(ctx, Err(notice));
             }
         }
+    }
+
+    /// Reads the added libraries again.
+    fn read_libraries(&mut self) {
+        if let Some(mm) = self.library_mm {
+            self.shelves.read_all(&self.libraries, mm);
+        }
+    }
+
+    /// The sizes in a file without a unit follow the drawing's. Without a drawing they stay as
+    /// they are.
+    fn size_libraries(&mut self) {
+        let drawing = self.drawing.as_ref().map(DrawingInfo::mm_per_unit);
+        let now = drawing.or(self.library_mm).or(Some(1.0));
+        if self.library_mm != now {
+            self.library_mm = now;
+            self.read_libraries();
+            self.show_libraries();
+        }
+    }
+
+    fn contents(&self, place: &libraries::Place) -> Contents {
+        self.library_mm
+            .map_or(Contents::Reading, |mm| self.shelves.contents(place, mm))
+    }
+
+    /// Lists the libraries as they are now.
+    fn show_libraries(&mut self) {
+        let show = |place: &libraries::Place| {
+            let (root, message) = if place.folder.is_none() {
+                match &self.shipped {
+                    Ok(root) => (Some(root.clone()), None),
+                    Err(message) => (None, Some(message.clone())),
+                }
+            } else {
+                match self.contents(place) {
+                    Contents::Reading => (None, Some("Reading this folder...".to_owned())),
+                    Contents::Read(shared) => (Some(shared.root.clone()), shared.message()),
+                    Contents::Failed(why) => (None, Some(why)),
+                }
+            };
+            Library {
+                id: place.id.clone(),
+                heading: place.name.clone(),
+                root,
+                message,
+                folder: place.folder.clone(),
+            }
+        };
+        self.shown_libraries = Arc::new(self.libraries.places().iter().map(show).collect());
+        self.catalog.set_libraries(&self.shown_libraries);
+    }
+
+    fn drain_libraries(&mut self, ctx: &egui::Context) {
+        if let Some(mm) = self.library_mm
+            && self.shelves.take_answers(&self.libraries, mm)
+        {
+            self.show_libraries();
+        }
+        while let Ok(done) = self.done_replies.try_recv() {
+            match done {
+                Done::NotOpened(why) => set_list_notice(ctx, Err(why)),
+                Done::Added(copy, result) => self.on_added(ctx, copy, result),
+            }
+        }
+    }
+
+    /// Something in the list of libraries was changed, or was refused.
+    fn on_libraries_changed(&mut self, ctx: &egui::Context, result: Result<(), String>) {
+        match result {
+            Ok(()) => {
+                self.keep = true;
+                self.show_libraries();
+            }
+            Err(why) => set_list_notice(ctx, Err(why)),
+        }
+    }
+
+    fn on_heading_menu(&mut self, ctx: &egui::Context, heading: &ListHeading, id: u32) {
+        let library = match heading {
+            ListHeading::Library(id) => self.libraries.get(id),
+            _ => None,
+        };
+        match (id, library) {
+            (ADD_LIBRARY, _) => self.pick = Some(Pick::Add),
+            (CHANGE_FOLDER, Some(place)) => self.pick = Some(Pick::Change(place.id.clone())),
+            (OPEN_FOLDER, _) => {
+                let folder = match library {
+                    Some(place) => place.folder.clone(),
+                    None => own_folder(),
+                };
+                if let Some(folder) = folder {
+                    self.aside(ctx, move || {
+                        open_in_explorer(&folder).err().map(Done::NotOpened)
+                    });
+                }
+            }
+            _ => {}
+        }
+        // The folder is picked before the next frame.
+        ctx.request_repaint();
+    }
+
+    /// Does `work` on a thread of its own.
+    fn aside(&self, ctx: &egui::Context, work: impl FnOnce() -> Option<Done> + Send + 'static) {
+        let (done, ctx) = (self.done.clone(), ctx.clone());
+        thread::spawn(move || {
+            if let Some(what) = work() {
+                // The window may be closed by now.
+                let _ = done.send(what);
+                ctx.request_repaint();
+            }
+        });
+    }
+
+    /// Asks for the folder in Windows' own window. This one stands still meanwhile.
+    fn pick_folder(&mut self, ctx: &egui::Context, frame: &eframe::Frame) {
+        let Some(pick) = self.pick.take() else {
+            return;
+        };
+        let title = match pick {
+            Pick::Add => "Add Library",
+            Pick::Change(_) => "Change Folder",
+        };
+        let mut dialog = rfd::FileDialog::new().set_title(title);
+        if let Some(window) = frame.winit_window() {
+            dialog = dialog.set_parent(window);
+        }
+        if let Some(folder) = dialog.pick_folder() {
+            self.on_picked(ctx, pick, folder);
+        }
+    }
+
+    fn on_picked(&mut self, ctx: &egui::Context, pick: Pick, folder: PathBuf) {
+        let own = own_folder();
+        let result = match pick {
+            Pick::Add => self.libraries.add(folder, own.as_deref()).map(drop),
+            Pick::Change(id) => self.libraries.change_folder(&id, folder, own.as_deref()),
+        };
+        let changed = result.is_ok();
+        self.on_libraries_changed(ctx, result);
+        if changed {
+            self.read_libraries();
+        }
+    }
+
+    /// "Copy to" a library, for a saved pattern.
+    fn on_copy_to_library(&mut self, ctx: &egui::Context, library: &str, name: &str) {
+        let folder = self
+            .libraries
+            .get(library)
+            .and_then(|place| place.folder.clone());
+        let saved = self
+            .saved
+            .iter()
+            .find(|saved| saved.name.eq_ignore_ascii_case(name));
+        let (Some(folder), Some(saved)) = (folder, saved) else {
+            return;
+        };
+        let copy = ToLibrary {
+            library: library.to_owned(),
+            folder,
+            name: saved.name.clone(),
+            text: saved.text.clone(),
+            mm_per_unit: self.mm_per_unit(),
+        };
+        self.add_to_library(ctx, copy, Taken::Ask);
+    }
+
+    fn add_to_library(&self, ctx: &egui::Context, copy: ToLibrary, taken: Taken) {
+        self.aside(ctx, move || {
+            let result = shared::add_to(
+                &copy.folder,
+                &copy.name,
+                &copy.text,
+                copy.mm_per_unit,
+                taken,
+                &shared::now(),
+            );
+            Some(Done::Added(copy, result))
+        });
+    }
+
+    fn on_added(&mut self, ctx: &egui::Context, copy: ToLibrary, result: Result<Added, String>) {
+        // Only while it is still the same folder.
+        let place = self
+            .libraries
+            .get(&copy.library)
+            .filter(|place| place.folder.as_ref() == Some(&copy.folder));
+        let library = place.map_or("the library's folder".to_owned(), |place| {
+            place.name.clone()
+        });
+        let name = &copy.name;
+        let notice = match result {
+            Ok(Added::Saved(saved)) => {
+                self.read_libraries();
+                Ok(if saved == *name {
+                    format!("{name} is now in {library} too.")
+                } else {
+                    format!("{name} is now in {library} too, as {saved}.")
+                })
+            }
+            Ok(Added::Same) => Ok(format!("The same {name} is in {library} already.")),
+            Ok(Added::Taken { text, several }) => {
+                self.taken_name = Some(TakenName {
+                    copy,
+                    there: text,
+                    several,
+                });
+                return;
+            }
+            Err(why) => Err(format!("{name} was not copied to {library}. {why}")),
+        };
+        set_list_notice(ctx, notice);
+    }
+
+    /// The question about a name that is taken in a library.
+    fn ask_about_taken_name(&mut self, ctx: &egui::Context) {
+        let Some(TakenName { copy, several, .. }) = &self.taken_name else {
+            return;
+        };
+        let library = self
+            .libraries
+            .get(&copy.library)
+            .map_or("That folder", |place| place.name.as_str());
+        let question = format!("{library} already has another '{}'.", copy.name);
+        let choices = if *several {
+            "Its file has other patterns too, so it cannot be replaced. Keep both?"
+        } else {
+            "Replace it, or keep both? If you replace it, the old one is kept in the backups folder there."
+        };
+        // Some(None) is Cancel.
+        let mut answer = None;
+        let replace = !*several;
+        let shown = egui::Modal::new(egui::Id::unique("taken_in_library")).show(ctx, |ui| {
+            ui.set_max_width(360.0);
+            ui.heading("Name already taken");
+            ui.label(question);
+            ui.label(choices);
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if replace && answer_button(ui, "Replace", true) {
+                    answer = Some(Some(true));
+                }
+                if answer_button(ui, "Keep Both", !replace) {
+                    answer = Some(Some(false));
+                }
+                if answer_button(ui, "Cancel", false) {
+                    answer = Some(None);
+                }
+            });
+        });
+        if answer.is_none() && shown.should_close() {
+            answer = Some(None);
+        }
+        let Some(answer) = answer else {
+            return;
+        };
+        if let (Some(TakenName { copy, there, .. }), Some(replace)) =
+            (self.taken_name.take(), answer)
+        {
+            let taken = if replace {
+                Taken::Replace(there)
+            } else {
+                Taken::KeepBoth
+            };
+            self.add_to_library(ctx, copy, taken);
+        }
+        ctx.request_repaint();
     }
 
     fn drain_library(&mut self, ctx: &egui::Context) {
@@ -943,12 +1332,10 @@ impl HatchManagerApp {
         {
             return;
         }
-        let Some(original) = self.original(&from) else {
-            return;
-        };
-        let item = match plan_copy(original, &self.catalog, self.mm_per_unit()) {
-            Ok(item) => item,
-            Err(reason) => {
+        let item = match self.copy_of(&from) {
+            None => return,
+            Some(Ok(item)) => item,
+            Some(Err(reason)) => {
                 set_list_notice(ctx, Err(reason));
                 return;
             }
@@ -973,13 +1360,32 @@ impl HatchManagerApp {
         );
     }
 
-    fn original(&self, from: &Original) -> Option<&FillPatternDefData> {
-        match from {
-            Original::Drawing(name) => self.catalog.in_drawing(name),
-            Original::Library(folder, name) => {
-                library_view::find(&self.catalog, folder, name).map(|pattern| &pattern.data)
+    /// The copy to save of a pattern that is only to look at. `None` when it is gone.
+    fn copy_of(&self, from: &Original) -> Option<Result<ImportItem, String>> {
+        let original: &FillPatternDefData = match from {
+            Original::Drawing(name) => self.catalog.in_drawing(name)?,
+            Original::Library(library, folder, name) if library == BUILT_IN => {
+                &library_view::find_in(&self.catalog, library, folder, name)?.data
             }
-        }
+            Original::Library(library, folder, name) => {
+                let Contents::Read(shared) = self.contents(self.libraries.get(library)?) else {
+                    return None;
+                };
+                let source = shared.source(folder, name)?;
+                // As an import of that one pattern: it keeps its name when that is free, and what
+                // was drawn.
+                let mut plan = plan_import(
+                    vec![(source.pattern.clone(), ImportChoice::KeepBoth)],
+                    &self.catalog,
+                    &self.saved,
+                    &[(source.pattern.name.clone(), source.comments.clone())],
+                    self.mm_per_unit(),
+                );
+                let refused = plan.report.refused.pop();
+                return plan.save.pop().map(Ok).or(refused.map(|r| Err(r.reason)));
+            }
+        };
+        Some(plan_copy(original, &self.catalog, self.mm_per_unit()))
     }
 
     fn on_copy_saved(
@@ -1385,6 +1791,8 @@ impl HatchManagerApp {
                 }
             }
         }
+        // Also when there is no drawing, or no answer: the libraries can be looked at.
+        self.size_libraries();
         if std::mem::take(&mut self.active_again) {
             self.refresh_active();
         }
@@ -1413,7 +1821,7 @@ impl HatchManagerApp {
                 self.loaded
                     .retain(|name| catalog.in_drawing(name).is_some());
                 catalog.set_library(&self.saved);
-                catalog.set_shipped(&self.shipped);
+                catalog.set_libraries(&self.shown_libraries);
                 self.catalog = catalog;
                 if self.list_retry.on_loaded() {
                     set_list_notice(ctx, Ok(LIST_RECOVERED_NOTICE.to_owned()));
@@ -1741,8 +2149,26 @@ impl HatchManagerApp {
             HatchEvent::Delete { name } => self.on_delete(ctx, &name),
             HatchEvent::Renamed { old, new } => self.on_renamed(ctx, &old, &new),
             HatchEvent::SaveCopy { name } => self.on_save_copy(ctx, Original::Drawing(name)),
-            HatchEvent::SaveLibraryCopy { folder, name } => {
-                self.on_save_copy(ctx, Original::Library(folder, name))
+            HatchEvent::SaveFromLibrary {
+                library,
+                folder,
+                name,
+            } => self.on_save_copy(ctx, Original::Library(library, folder, name)),
+            HatchEvent::CopyToLibrary { library, name } => {
+                self.on_copy_to_library(ctx, &library, &name)
+            }
+            HatchEvent::HeadingMenu { heading, id } => self.on_heading_menu(ctx, &heading, id),
+            HatchEvent::RenameLibrary { library, name } => {
+                let result = self.libraries.rename(&library, &name);
+                self.on_libraries_changed(ctx, result);
+            }
+            HatchEvent::RemoveLibrary { library } => {
+                self.libraries.remove(&library);
+                self.on_libraries_changed(ctx, Ok(()));
+            }
+            HatchEvent::MoveLibrary { library, index } => {
+                self.libraries.move_to(&library, index);
+                self.on_libraries_changed(ctx, Ok(()));
             }
             HatchEvent::Look { name } => self.on_look(&name),
             HatchEvent::ExportDwg { .. } => finish_export(ctx, Err(EXPORT_NOTICE.to_owned())),
@@ -1847,6 +2273,7 @@ impl eframe::App for HatchManagerApp {
             HATCH_ANGLES_KEY,
             hatch_angles_word(self.hatch_angles).to_owned(),
         );
+        storage.set_string(LIBRARIES_KEY, self.libraries.to_text());
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
@@ -1859,6 +2286,14 @@ impl eframe::App for HatchManagerApp {
         }
         self.attach_to_owner_if_requested(frame, &ctx);
         self.show_menu(&ctx, frame);
+        self.pick_folder(&ctx, frame);
+        // At once: this program ends without a word when AutoCAD does.
+        if std::mem::take(&mut self.keep)
+            && let Some(storage) = frame.storage_mut()
+        {
+            self.save(storage);
+            storage.flush();
+        }
         if ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::F1)) {
             self.help.open();
         }
@@ -1888,6 +2323,7 @@ impl HatchManagerApp {
         self.drain_replies(&ctx);
         self.drain_shipped(&ctx);
         self.drain_library(&ctx);
+        self.drain_libraries(&ctx);
         self.drain_feed();
         self.probe_active(&ctx);
         self.retry_list(&ctx);
@@ -1928,7 +2364,8 @@ impl HatchManagerApp {
         for event in events {
             self.on_event(&ctx, event);
         }
-        if self.menu.borrow().is_some() {
+        self.ask_about_taken_name(&ctx);
+        if self.menu.borrow().is_some() || self.keep {
             ctx.request_repaint();
         }
     }
@@ -2037,11 +2474,13 @@ fn main() -> eframe::Result<()> {
             if let Some(mode) = kept_hatch_angles(cc.storage) {
                 set_hatch_angles_mode(&cc.egui_ctx, mode);
             }
+            let kept = cc.storage.and_then(|s| s.get_string(LIBRARIES_KEY));
             Ok(Box::new(HatchManagerApp::new(
                 &cc.egui_ctx,
                 owner_hwnd,
                 presses,
                 library_folder,
+                Libraries::from_text(&kept.unwrap_or_default()),
             )))
         }),
     )
@@ -2501,10 +2940,11 @@ mod tests {
         let ctx = rig.ctx.clone();
         rig.app.drain_shipped(&ctx);
         let folder = vec!["Masonry".to_owned(), "Brick".to_owned()];
-        let from = Original::Library(folder.clone(), "BRICK-MOD-RUN".into());
+        let from = Original::Library(BUILT_IN.into(), folder.clone(), "BRICK-MOD-RUN".into());
         rig.app.on_event(
             &ctx,
-            HatchEvent::SaveLibraryCopy {
+            HatchEvent::SaveFromLibrary {
+                library: BUILT_IN.into(),
                 folder,
                 name: "BRICK-MOD-RUN".into(),
             },
@@ -2512,11 +2952,222 @@ mod tests {
         assert_eq!(rig.app.copying.as_ref().map(|c| &c.from), Some(&from));
         assert_eq!(rig.answer_copies(), ["BRICK-MOD-RUN-copy"]);
         // It is listed as saved, and still there after the drawing's own list arrives.
-        assert!(rig.app.catalog.library().is_some());
+        assert!(has_built_in(&rig));
         rig.app.reset_drawing_state(&ctx);
-        assert!(rig.app.catalog.library().is_some());
+        assert!(has_built_in(&rig));
         // Not a pattern of the drawing's, whatever its name.
         assert!(!from.is(&Original::Drawing("BRICK-MOD-RUN".into())));
+    }
+
+    fn has_built_in(rig: &Rig) -> bool {
+        let library = rig.app.catalog.a_library(BUILT_IN);
+        library.is_some_and(|library| library.root.is_some())
+    }
+
+    /// An empty folder on this computer for one test, gone when the test is over.
+    struct TestFolder(PathBuf);
+    impl TestFolder {
+        fn new(name: &str) -> Self {
+            let at = std::env::temp_dir().join(format!("hatch-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&at);
+            std::fs::create_dir_all(&at).unwrap();
+            Self(at)
+        }
+        fn write(&self, name: &str, text: &str) {
+            std::fs::write(self.0.join(name), text).unwrap();
+        }
+        fn read(&self, name: &str) -> String {
+            std::fs::read_to_string(self.0.join(name)).unwrap()
+        }
+    }
+    impl Drop for TestFolder {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    /// Draws frames until `done`, for work on another thread.
+    fn wait(rig: &mut Rig, mut done: impl FnMut(&mut Rig) -> bool) {
+        let end = Instant::now() + Duration::from_secs(20);
+        while !done(rig) {
+            assert!(Instant::now() < end, "it never happened");
+            thread::sleep(Duration::from_millis(5));
+            rig.frame(vec![]);
+        }
+    }
+
+    /// Adds the folder as a library, and waits until its patterns are listed. Its id.
+    fn add_library(rig: &mut Rig, folder: &TestFolder) -> String {
+        let ctx = rig.ctx.clone();
+        rig.app.on_picked(&ctx, Pick::Add, folder.0.clone());
+        let id = rig.app.libraries.places().last().unwrap().id.clone();
+        wait(rig, |rig| {
+            let library = rig.app.catalog.a_library(&id).unwrap();
+            library.root.is_some()
+        });
+        id
+    }
+
+    const OAK: &str = "*OAK, Boards\n;%UNITS=INCH\n0,0,0,0,6\n";
+
+    #[test]
+    fn a_pattern_from_an_added_library_keeps_its_name_and_opens() {
+        let folder = TestFolder::new("added");
+        folder.write("OAK.pat", OAK);
+        folder.write("PLANK.pat", "*PLANK\n0,0,0,0,9\n");
+        let mut rig = Rig::new();
+        let id = add_library(&mut rig, &folder);
+        for (name, saved) in [("OAK", "OAK"), ("PLANK", "PLANK-2")] {
+            // PLANK is in My Patterns too, further up.
+            let all = rig.frame(vec![]);
+            let at = all.iter().rfind(|(text, _)| text == name).unwrap().1;
+            rig.click_at(at);
+            let shown = library_view::looking_at_in(&rig.ctx);
+            assert_eq!(shown, Some((id.clone(), vec![], name.to_owned())));
+            assert!(rig.app.only_to_look_at(&rig.ctx.clone()));
+            rig.click(SAVE_COPY);
+            assert_eq!(rig.answer_copies(), [saved]);
+            for _ in 0..3 {
+                rig.answer_library();
+                rig.frame(vec![]);
+            }
+            assert_eq!(rig.editing(), Some(saved));
+        }
+        assert_eq!(folder.read("OAK.pat"), OAK, "the library is only read");
+    }
+
+    #[test]
+    fn a_saved_pattern_is_copied_to_a_library_and_a_taken_name_is_asked_about() {
+        let folder = TestFolder::new("copied");
+        let mut rig = Rig::new();
+        let library = add_library(&mut rig, &folder);
+        let ctx = rig.ctx.clone();
+        let copy = |rig: &mut Rig| {
+            let (library, name) = (library.clone(), "PLANK".to_owned());
+            rig.app
+                .on_event(&ctx, HatchEvent::CopyToLibrary { library, name });
+        };
+        copy(&mut rig);
+        wait(&mut rig, |rig| {
+            rig.app
+                .catalog
+                .a_library(&library)
+                .is_some_and(|l| l.root.as_ref().is_some_and(|r| r.patterns.len() == 1))
+        });
+        let ours = folder.read("PLANK.pat");
+        copy(&mut rig);
+        wait(&mut rig, |rig| {
+            notice_in(&rig.frame(vec![]), "The same PLANK is in")
+        });
+
+        const THEIRS: &str = "*PLANK\n0,0,0,0,9\n";
+        for (button, file) in [
+            ("Cancel", THEIRS),
+            ("Keep Both", THEIRS),
+            ("Replace", ours.as_str()),
+        ] {
+            folder.write("PLANK.pat", THEIRS);
+            copy(&mut rig);
+            wait(&mut rig, |rig| rig.app.taken_name.is_some());
+            for _ in 0..2 {
+                rig.frame(vec![]);
+            }
+            rig.click(button);
+            assert!(rig.app.taken_name.is_none(), "{button}");
+            if button != "Cancel" {
+                wait(&mut rig, |rig| {
+                    notice_in(&rig.frame(vec![]), "PLANK is now in")
+                });
+                set_list_notice(&ctx, Ok(String::new()));
+            }
+            assert_eq!(folder.read("PLANK.pat"), file, "{button}");
+            let second = folder.0.join("PLANK-2.pat").exists();
+            assert_eq!(second, button != "Cancel", "{button}");
+        }
+        let backups = std::fs::read_dir(folder.0.join("backups")).unwrap();
+        assert_eq!(backups.count(), 1);
+
+        // Somebody else changes the file while the question is open: it is asked again.
+        folder.write("PLANK.pat", THEIRS);
+        copy(&mut rig);
+        wait(&mut rig, |rig| rig.app.taken_name.is_some());
+        folder.write("PLANK.pat", "*PLANK\n0,0,0,0,12\n");
+        for _ in 0..2 {
+            rig.frame(vec![]);
+        }
+        rig.click("Replace");
+        wait(&mut rig, |rig| rig.app.taken_name.is_some());
+        assert!(folder.read("PLANK.pat").contains("12"));
+    }
+
+    #[test]
+    fn the_libraries_headings_do_what_their_menus_say() {
+        let folder = TestFolder::new("headings");
+        let mut rig = Rig::new();
+        let ctx = rig.ctx.clone();
+        let menu = |rig: &mut Rig, library: &str, id| {
+            let heading = ListHeading::Library(library.to_owned());
+            rig.app
+                .on_event(&ctx, HatchEvent::HeadingMenu { heading, id });
+        };
+        menu(&mut rig, BUILT_IN, ADD_LIBRARY);
+        assert_eq!(rig.app.pick.take(), Some(Pick::Add));
+        let library = add_library(&mut rig, &folder);
+        menu(&mut rig, &library, CHANGE_FOLDER);
+        assert_eq!(rig.app.pick.take(), Some(Pick::Change(library.clone())));
+
+        assert!(std::mem::take(&mut rig.app.keep), "kept at once");
+        let (id, name) = (library.clone(), "My Patterns".to_owned());
+        rig.app
+            .on_event(&ctx, HatchEvent::RenameLibrary { library: id, name });
+        assert!(!rig.app.keep);
+        assert!(notice_in(&rig.frame(vec![]), "There is already a"));
+        let (id, name) = (library.clone(), "Office".to_owned());
+        rig.app
+            .on_event(&ctx, HatchEvent::RenameLibrary { library: id, name });
+        let id = library.clone();
+        rig.app.on_event(
+            &ctx,
+            HatchEvent::MoveLibrary {
+                library: id,
+                index: 0,
+            },
+        );
+        let headings = |rig: &Rig| -> Vec<String> {
+            let sections = rig.app.catalog.library_sections().unwrap();
+            sections.iter().map(|s| s.heading.to_owned()).collect()
+        };
+        assert_eq!(headings(&rig), ["Office", "Library"]);
+        // Another drawing, and the drawing's own list, leave them as they are.
+        rig.app.reset_drawing_state(&ctx);
+        assert_eq!(headings(&rig), ["Office", "Library"]);
+        let mut kept = Kept::default();
+        eframe::App::save(&mut rig.app, &mut kept);
+        let again = Libraries::from_text(&kept.0[LIBRARIES_KEY]);
+        assert_eq!(again, rig.app.libraries);
+
+        // The folder goes away, and comes back.
+        let away = folder.0.with_extension("away");
+        std::fs::rename(&folder.0, &away).unwrap();
+        rig.app.read_libraries();
+        wait(&mut rig, |rig| {
+            notice_in(&rig.frame(vec![]), "Cannot reach this folder.")
+        });
+        menu(&mut rig, &library, OPEN_FOLDER);
+        wait(&mut rig, |rig| {
+            notice_in(&rig.frame(vec![]), "Cannot reach C:")
+        });
+        std::fs::rename(&away, &folder.0).unwrap();
+        rig.app.read_libraries();
+        wait(&mut rig, |rig| {
+            let library = rig.app.catalog.a_library(&library).unwrap();
+            library.root.is_some()
+        });
+
+        rig.app
+            .on_event(&ctx, HatchEvent::RemoveLibrary { library });
+        assert_eq!(headings(&rig), ["Library"]);
+        assert!(folder.0.is_dir(), "the folder itself stays");
     }
 
     /// A window with the shipped library, looking at `name` in it.
@@ -2529,7 +3180,7 @@ mod tests {
         rig.click("Search all patterns");
         rig.frame(vec![egui::Event::Text(name.to_owned())]);
         rig.click(title);
-        assert!(library_view::looking_at(&rig.ctx).is_some_and(|(_, shown)| shown == name));
+        assert!(library_view::looking_at_in(&rig.ctx).is_some_and(|(_, _, shown)| shown == name));
         rig
     }
 
@@ -2774,12 +3425,12 @@ mod tests {
         rig.click("Search all patterns");
         rig.frame(vec![egui::Event::Text("BRICK-MOD-RUN".to_owned())]);
         rig.click("Modular Brick, Running");
-        let shown = library_view::looking_at(&rig.ctx);
+        let shown = library_view::looking_at_in(&rig.ctx);
         assert!(shown.is_some());
         // The next answer, a few seconds later, is the same.
         active(&mut rig, None);
         rig.frame(vec![]);
-        assert_eq!(library_view::looking_at(&rig.ctx), shown);
+        assert_eq!(library_view::looking_at_in(&rig.ctx), shown);
     }
 
     #[test]
@@ -2792,7 +3443,7 @@ mod tests {
         };
         let ctx = rig.ctx.clone();
         rig.app.on_listing(&ctx, "doc-1", false, Ok(listing));
-        assert!(rig.app.catalog.library().is_some_and(|all| !all.is_empty()));
+        assert!(has_built_in(&rig));
     }
 
     #[test]
@@ -2824,7 +3475,7 @@ mod tests {
         let mut rig = looking_in_the_library("BRICK-MOD-RUN", "Modular Brick, Running");
         save_and_wait(&mut rig);
         assert_eq!(rig.editing(), Some("BRICK-MOD-RUN-copy"));
-        assert!(library_view::looking_at(&rig.ctx).is_none());
+        assert!(library_view::looking_at_in(&rig.ctx).is_none());
     }
 
     #[test]
@@ -2832,7 +3483,7 @@ mod tests {
         let mut rig = looking_in_the_library("HAND-CONTOURS", "Contours");
         save_and_wait(&mut rig);
         assert_ne!(rig.editing(), Some("HAND-CONTOURS-copy"));
-        assert!(library_view::looking_at(&rig.ctx).is_some());
+        assert!(library_view::looking_at_in(&rig.ctx).is_some());
         assert!(rig.app.catalog.find("HAND-CONTOURS-copy").is_some());
         let said = rig.frame(vec![]);
         assert!(

@@ -5,6 +5,7 @@
 //! deleted.
 
 use crate::catalog::DrawingCatalog;
+use crate::libraries::{BUILT_IN, own_folder};
 use crate::library::as_autocad_name;
 use crate::session::{NAME_RULE_NOTICE, is_autocad_name};
 use crate::tile_text::tile_comments;
@@ -13,9 +14,10 @@ use spatial_hatch_kit::model::catalog::PatternCatalog;
 use spatial_hatch_kit::model::editor::{PatternTile, TileUnitPreference};
 use spatial_hatch_kit::model::line_pattern::LinePattern;
 use spatial_hatch_kit::model::units::PatternUnit;
-use spatial_hatch_kit::ui::{HatchHost, HatchTheme, MenuRequest};
+use spatial_hatch_kit::ui::{HatchHost, HatchTheme, HeadingItem, ListHeading, MenuRequest};
 use spatial_ui_kit::command_status_panel::{AnnunciatorStyle, Glyph, annunciator_response_styled};
 use std::cell::RefCell;
+use std::path::Path;
 
 /// The description written into every `.pat` text HatchManager applies.
 pub const PAT_DESCRIPTION: &str = "Edited with HatchManager";
@@ -25,6 +27,11 @@ pub const REPLACE_NOTE: &str = "Replace also changes the hatches in this drawing
 
 /// Shown in place of a DWG export, which this version does not do yet.
 pub const EXPORT_NOTICE: &str = "Hatch Manager cannot export DWG samples yet.";
+
+/// What this window adds to the menus of the list's headings.
+pub const ADD_LIBRARY: u32 = 1;
+pub const OPEN_FOLDER: u32 = 2;
+pub const CHANGE_FOLDER: u32 = 3;
 
 /// The kit's pattern unit for a drawing's unit.
 pub fn pattern_unit(unit: DrawingUnit) -> PatternUnit {
@@ -297,6 +304,44 @@ impl HatchHost for HmHost<'_> {
     fn show_pattern_menu(&self, request: &MenuRequest) -> bool {
         self.menu.replace(Some(request.clone()));
         true
+    }
+
+    fn heading_hint(&self, heading: &ListHeading) -> Option<String> {
+        let hint = |text: &str, folder: &Path| format!("{text}\n{}", folder.display());
+        Some(match heading {
+            ListHeading::MyPatterns => {
+                let text = "Patterns you saved, in your user profile.";
+                own_folder().map_or(text.to_owned(), |folder| hint(text, &folder))
+            }
+            ListHeading::ThisDrawing => "Hatch patterns used in this drawing.".to_owned(),
+            ListHeading::Library(id) => match &self.catalog.a_library(id)?.folder {
+                Some(folder) => hint("Patterns in a folder you added.", folder),
+                None => "Patterns that come with Hatch Manager.".to_owned(),
+            },
+            _ => return None,
+        })
+    }
+
+    fn heading_menu(&self, heading: &ListHeading) -> Vec<HeadingItem> {
+        let item = |id, label: &str| HeadingItem {
+            id,
+            label: label.to_owned(),
+            enabled: true,
+        };
+        let open = item(OPEN_FOLDER, "Open Folder");
+        let add = item(ADD_LIBRARY, "Add Library...");
+        match heading {
+            ListHeading::MyPatterns => vec![open],
+            ListHeading::Library(id) if id == BUILT_IN => vec![add],
+            ListHeading::Library(_) => {
+                vec![add, open, item(CHANGE_FOLDER, "Change Folder...")]
+            }
+            _ => vec![],
+        }
+    }
+
+    fn my_patterns_folder_item(&self) -> Option<u32> {
+        Some(OPEN_FOLDER)
     }
 
     /// As in File Explorer.

@@ -932,6 +932,7 @@ dependencies = [
  "egui",
  "hatch_manager_protocol",
  "raw-window-handle",
+ "rfd",
  "serde",
  "serde_json",
  "spatial-hatch-kit",
@@ -2267,7 +2268,7 @@ dependencies = [
 [[package]]
 name = "spatial-hatch-kit"
 version = "0.1.0"
-source = "git+https://github.com/yiannias/SpatialHatchKit?rev=a2d1a94885012b346464448f6bc124474b59aa2d#a2d1a94885012b346464448f6bc124474b59aa2d"
+source = "git+https://github.com/yiannias/SpatialHatchKit?rev=ad08416421f172aca6d2b9b71151a3f32d3e7986#ad08416421f172aca6d2b9b71151a3f32d3e7986"
 dependencies = [
  "egui",
  "rfd",
@@ -2280,7 +2281,7 @@ dependencies = [
 [[package]]
 name = "spatial-ui-kit"
 version = "0.1.0"
-source = "git+https://github.com/yiannias/SpatialUiKit?rev=c211daf9e19ff93927476b3dd6c8148ee3f29c6c#c211daf9e19ff93927476b3dd6c8148ee3f29c6c"
+source = "git+https://github.com/yiannias/SpatialUiKit?rev=923abbe83b29066f1457a796407f88542e531b27#923abbe83b29066f1457a796407f88542e531b27"
 dependencies = [
  "egui",
  "egui_dock",

@@ -12,10 +12,13 @@ use crate::library::{SavedPattern, as_autocad_name, copy_name, free_name};
 use hatch_manager_protocol::{
     PatternDefinitions, PatternKind, PatternUse, RawSample, merged_definition,
 };
-use spatial_hatch_kit::model::catalog::{FillPatternDefData, LibraryFolder, PatternCatalog};
+use spatial_hatch_kit::model::catalog::{
+    FillPatternDefData, LibraryFolder, LibrarySection, PatternCatalog,
+};
 use spatial_hatch_kit::model::editor::{PatternTile, tile_from_fill_pattern_def_with_notes};
 use spatial_hatch_kit::model::fill::FillPatternDef;
 use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::mpsc::channel;
 use std::thread;
@@ -83,14 +86,41 @@ pub fn disagreement_warning(name: &str) -> String {
     format!("{name}: hatches in this drawing store different versions; showing the first.")
 }
 
+/// One library, as the list shows it.
+#[derive(Debug, Clone, Default)]
+pub struct Library {
+    pub id: String,
+    pub heading: String,
+    /// `None` while there is nothing to show. Then `message` says why.
+    pub root: Option<Arc<LibraryFolder>>,
+    pub message: Option<String>,
+    /// Where an added library is. `None` for the built-in one.
+    pub folder: Option<PathBuf>,
+}
+
+impl Library {
+    fn section(&self) -> LibrarySection<'_> {
+        let added = self.folder.is_some();
+        LibrarySection {
+            id: self.id.clone(),
+            heading: &self.heading,
+            root: self.root.as_deref(),
+            message: self.message.as_deref(),
+            can_copy_into: added && self.root.is_some(),
+            can_rename: added,
+            can_remove: added,
+        }
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct DrawingCatalog {
     /// The patterns the drawing's hatches use.
     pub entries: Vec<FillPatternDefData>,
     /// The saved patterns. One may be in the drawing too.
     saved: Vec<FillPatternDefData>,
-    /// The library that ships with HatchManager. Every drawing shares it.
-    shipped: Arc<Vec<LibraryFolder>>,
+    /// The libraries, in the order of the list. Every drawing shares them.
+    libraries: Arc<Vec<Library>>,
     /// Built-in pattern names, stored in ASCII upper case.
     pub predefined: HashSet<String>,
     /// Warnings for patterns whose hatches disagree, keyed by the entry's name.
@@ -120,7 +150,7 @@ impl DrawingCatalog {
         Self {
             entries,
             saved: Vec::new(),
-            shipped: Default::default(),
+            libraries: Default::default(),
             predefined,
             warnings: HashMap::new(),
             samples: HashMap::new(),
@@ -142,9 +172,12 @@ impl DrawingCatalog {
             .collect();
     }
 
-    /// Lists the library that ships with HatchManager.
-    pub fn set_shipped(&mut self, shipped: &Arc<Vec<LibraryFolder>>) {
-        self.shipped = Arc::clone(shipped);
+    pub fn set_libraries(&mut self, libraries: &Arc<Vec<Library>>) {
+        self.libraries = Arc::clone(libraries);
+    }
+
+    pub fn a_library(&self, id: &str) -> Option<&Library> {
+        self.libraries.iter().find(|library| library.id == id)
     }
 
     /// The drawing's own pattern called `name`.
@@ -226,8 +259,8 @@ impl PatternCatalog for DrawingCatalog {
         Some(&self.entries)
     }
 
-    fn library(&self) -> Option<&[LibraryFolder]> {
-        (!self.shipped.is_empty()).then_some(self.shipped.as_slice())
+    fn library_sections(&self) -> Option<Vec<LibrarySection<'_>>> {
+        (!self.libraries.is_empty()).then(|| self.libraries.iter().map(Library::section).collect())
     }
 
     /// Built-in patterns are reserved, compared case-insensitively as AutoCAD does.

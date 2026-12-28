@@ -266,7 +266,32 @@ fn pictures() {
         catalog = DrawingCatalog::default();
         request.editing = Some(saved[0].name.clone());
         catalog.set_library(&saved);
-        catalog.set_shipped(&std::sync::Arc::new(library));
+        let root = |name: &str, folders| {
+            Some(Arc::new(LibraryFolder {
+                name: name.into(),
+                folders,
+                patterns: vec![],
+            }))
+        };
+        let office = library[..1].to_vec();
+        let built_in = Library {
+            id: BUILT_IN.into(),
+            heading: BUILT_IN_NAME.into(),
+            root: root("Library", library),
+            ..Default::default()
+        };
+        let added = |id: &str, heading: &str, root, message: Option<&str>| Library {
+            id: id.into(),
+            heading: heading.into(),
+            root,
+            message: message.map(str::to_owned),
+            folder: Some(Path::new(r"C:\Patterns").join(heading)),
+        };
+        catalog.set_libraries(&Arc::new(vec![
+            added("a", "Office Standards", root("a", office), None),
+            built_in,
+            added("b", "Project", None, Some("Cannot reach this folder.")),
+        ]));
     }
     let cursor = cursor();
     let host = HmHost {

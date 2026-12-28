@@ -12,6 +12,7 @@ use spatial_hatch_kit::model::editor::{ParsedPattern, parse_pat_text};
 use std::fs::{self, OpenOptions};
 use std::io::{self, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 /// Far above any pattern this window can draw.
 const MAX_FILE: u64 = 1024 * 1024;
@@ -36,7 +37,7 @@ pub struct Source {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Shared {
     /// The folder itself: its patterns, and the folders in it that have any.
-    pub root: LibraryFolder,
+    pub root: Arc<LibraryFolder>,
     pub sources: Vec<Source>,
     /// Files and folders that could not be read.
     pub unread: usize,
@@ -60,6 +61,7 @@ impl Shared {
             ));
         }
         match self.unread {
+            0 if self.sources.is_empty() => Some("No patterns in this folder yet.".to_owned()),
             0 => None,
             1 => Some("1 file or folder could not be read.".to_owned()),
             n => Some(format!("{n} files or folders could not be read.")),
@@ -71,16 +73,18 @@ impl Shared {
 /// their numbers as drawing units.
 pub fn read(folder: &Path, mm_per_unit: f64) -> Result<Shared, String> {
     let mut shared = Shared {
-        // The whole path: the list tells libraries apart by it. It is not shown.
-        root: empty(folder.display().to_string()),
+        root: Arc::new(empty(String::new())),
         sources: Vec::new(),
         unread: 0,
         cut: false,
     };
     let root = read_folder(folder, &mut Vec::new(), mm_per_unit, &mut shared)
         .map_err(|error| cannot_reach(&error))?;
-    shared.root.folders = root.folders;
-    shared.root.patterns = root.patterns;
+    shared.root = Arc::new(LibraryFolder {
+        // The whole path: the list tells libraries apart by it. It is not shown.
+        name: folder.display().to_string(),
+        ..root
+    });
     Ok(shared)
 }
 
@@ -300,7 +304,7 @@ pub fn add_to(
     let there = match read_text(&at) {
         Ok(there) => Some(there),
         Err(error) if error.kind() == ErrorKind::NotFound => None,
-        Err(_) => return Err(format!("The shared {name} could not be read.")),
+        Err(_) => return Err(format!("The {name} there could not be read.")),
     };
     let Some(there) = there else {
         return write_new(&at, &text, name).map(|()| Added::Saved(name.to_owned()));
@@ -334,10 +338,10 @@ fn file_of(folder: &Path, name: &str) -> PathBuf {
 fn cannot_save(error: &io::Error) -> String {
     match error.kind() {
         ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem => {
-            "You are not allowed to save in the shared folder.".to_owned()
+            "You are not allowed to save in that folder.".to_owned()
         }
-        ErrorKind::StorageFull => "The shared folder's drive is full.".to_owned(),
-        _ => "The shared folder could not be written to.".to_owned(),
+        ErrorKind::StorageFull => "That folder's drive is full.".to_owned(),
+        _ => "That folder could not be written to.".to_owned(),
     }
 }
 
@@ -346,7 +350,7 @@ fn write_new(at: &Path, text: &str, name: &str) -> Result<(), String> {
     let mut file = match OpenOptions::new().write(true).create_new(true).open(at) {
         Ok(file) => file,
         Err(error) if error.kind() == ErrorKind::AlreadyExists => {
-            return Err(format!("Somebody just shared a {name}. Try again."));
+            return Err(format!("Somebody just added a {name}. Try again."));
         }
         Err(error) => return Err(cannot_save(&error)),
     };
@@ -373,7 +377,7 @@ fn replace(at: &Path, text: &str) -> io::Result<()> {
 
 /// Keeps the shared file under `backups`, and reads it back to be sure.
 fn back_up(folder: &Path, name: &str, at: &Path, now: &str) -> Result<(), String> {
-    let failed = |_| format!("No backup could be made, so the shared {name} was not replaced.");
+    let failed = |_| format!("No backup could be made, so the {name} there was not replaced.");
     let backups = folder.join(BACKUPS);
     let old = fs::read(at).map_err(failed)?;
     fs::create_dir_all(&backups).map_err(failed)?;
