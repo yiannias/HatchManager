@@ -80,7 +80,10 @@ pub fn library_def(text: &str, mm_per_unit: f64) -> Option<FillPatternDef> {
 }
 
 /// Millimetres in one unit of the file, when the file says so.
-fn file_unit_mm(text: &str, unit: Option<spatial_hatch_kit::model::PatternUnit>) -> Option<f64> {
+pub fn file_unit_mm(
+    text: &str,
+    unit: Option<spatial_hatch_kit::model::PatternUnit>,
+) -> Option<f64> {
     match unit {
         Some(unit) => Some(unit_mm(unit)),
         None => comment_unit_mm(text),

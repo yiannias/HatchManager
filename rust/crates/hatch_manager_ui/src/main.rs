@@ -12,6 +12,7 @@ mod catalog;
 mod chrome;
 mod help;
 mod host;
+mod libraries;
 mod library;
 #[cfg(test)]
 mod look;
@@ -20,6 +21,7 @@ mod paste;
 mod pointer;
 mod presses;
 mod session;
+mod shared;
 mod shipped;
 mod tile_text;
 
