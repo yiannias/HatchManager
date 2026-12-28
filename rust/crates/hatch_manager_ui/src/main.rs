@@ -1245,7 +1245,7 @@ impl HatchManagerApp {
         };
         let question = format!("{} already has another '{}'.", place.name, copy.name);
         let choices = if *fixed {
-            "It cannot be replaced from here, because of the other patterns in its file. Keep both?"
+            "It cannot be replaced from here, because its file has another name or other patterns. Keep both?"
         } else {
             "Replace it, or keep both? If you replace it, the old one is kept in the backups folder there."
         };

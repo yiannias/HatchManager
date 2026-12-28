@@ -14,6 +14,7 @@ use std::fs::{self, OpenOptions};
 use std::io::{self, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 /// Far above any pattern this window can draw.
 const MAX_FILE: u64 = 1024 * 1024;
@@ -410,7 +411,10 @@ fn write_new(at: &Path, text: &str, name: &str) -> Result<(), String> {
 
 /// Not a `.pat`, so nobody takes it for a pattern.
 fn beside(at: &Path) -> PathBuf {
-    at.with_extension(format!("{}.tmp", std::process::id()))
+    // Two copies can be on their way at once.
+    static NEXT: AtomicU32 = AtomicU32::new(0);
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
+    at.with_extension(format!("{}-{n}.tmp", std::process::id()))
 }
 
 fn write_through(at: &Path, text: &str) -> io::Result<()> {
@@ -422,7 +426,15 @@ fn write_through(at: &Path, text: &str) -> io::Result<()> {
 /// Rust's own rename would write over a file that is there.
 fn move_new(from: &Path, to: &Path) -> io::Result<()> {
     use std::os::windows::ffi::OsStrExt;
-    let wide = |path: &Path| -> Vec<u16> { path.as_os_str().encode_wide().chain([0]).collect() };
+    // The folder's full form, which Windows takes at any length.
+    let wide = |path: &Path| -> Vec<u16> {
+        let full = path
+            .parent()
+            .zip(path.file_name())
+            .and_then(|(folder, name)| Some(fs::canonicalize(folder).ok()?.join(name)));
+        let path = full.as_deref().unwrap_or(path);
+        path.as_os_str().encode_wide().chain([0]).collect()
+    };
     // SAFETY: both texts end in a zero and outlive the call.
     match unsafe { MoveFileExW(wide(from).as_ptr(), wide(to).as_ptr(), MOVE_WRITE_THROUGH) } {
         0 => Err(io::Error::last_os_error()),
@@ -548,7 +560,6 @@ pub fn now() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicU32, Ordering};
 
     /// A folder of its own for each test, gone afterwards.
     struct Place(PathBuf);
@@ -704,6 +715,19 @@ mod tests {
         assert_eq!(place.add("PLANK", PLANK, Taken::Ask), Ok(Added::Same));
         assert_eq!(place.files(""), ["PLANK.pat"]);
         assert!(place.add("../OUT", PLANK, Taken::Ask).is_err());
+    }
+
+    #[test]
+    fn a_long_path_is_no_problem() {
+        let place = Place::new();
+        let deep = (0..6).fold(place.0.clone(), |at, _| at.join("d".repeat(50)));
+        fs::create_dir_all(&deep).unwrap();
+        for (taken, name) in [(Taken::Ask, "PLANK"), (Taken::KeepBoth, "PLANK-2")] {
+            let text = if name == "PLANK" { PLANK } else { WIDE };
+            let done = add_to(&deep, "PLANK", text, 25.4, taken, "now");
+            assert_eq!(done, Ok(Added::Saved(name.into())));
+        }
+        assert_eq!(fs::read_dir(&deep).unwrap().count(), 2);
     }
 
     #[test]

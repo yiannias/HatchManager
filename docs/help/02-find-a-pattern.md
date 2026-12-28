@@ -55,7 +55,7 @@ Right-click one of your saved patterns, and copy it to a library you added. If t
 - **Replace**: yours takes its place. The old one is kept in a folder called `backups` there.
 - **Keep Both**: yours gets a number after its name.
 
-If the other pattern is in a file with more patterns, **Replace** is not offered.
+**Replace** is not offered when the other pattern is in a file with another name, or with more patterns.
 
 Changing your own pattern later does not change the copy in the library.
 

@@ -3,7 +3,7 @@
     Name="HatchManager"
     Description="Edits hatch patterns, and changes the hatches that use them."
     Author="Chris Yiannias"
-    AppVersion="0.5.5"
+    AppVersion="0.6.0"
     ProductCode="{EA51E9BF-548C-4910-881B-E479FAE624AC}"
     UpgradeCode="{3E5C45F1-99B8-4A2C-811E-AA68017BE28F}">
   <CompanyDetails Name="CGY" />
